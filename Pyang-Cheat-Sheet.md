@@ -23,12 +23,13 @@ $ pyang -p <dir-to-yang-models> --keep-comments -f yang --yang-canonical module.
 #### Generate skeleton instance data:
 XML:
 ```sh
-$ pyang -f sample-xml-skeleton --sample-xml-skeleton-defaults module.yang -o module.xml
+$ pyang -p <dir-to-yang-models> -f sample-xml-skeleton --sample-xml-skeleton-defaults \
+  module.yang [augmented-module1.yang ...] -o module.xml
 ```
 
 JSON:
 ```sh
-$ pyang -f jsonxsl module.yang -o module.xsl
+$ pyang -p <dir-to-yang-models> -f jsonxsl module.yang -o module.xsl
 $ xsltproc -o module.json module.xsl module.xml
 ```
 
