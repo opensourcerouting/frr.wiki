@@ -99,10 +99,10 @@ Once finished, the new YANG model should be put into the FRR _yang/_ top level d
 
 Use the _gen_northbound_callbacks_ tool to generate skeleton callbacks for the YANG module. Example:
 ```sh
-$ tools/gen_northbound_callbacks frr-ripd frr-interface > ripd/rip_northbound.c
+$ tools/gen_northbound_callbacks frr-ripd > ripd/rip_northbound.c
 ```
 
-Note that augmented modules (if any) must also be provided to the tool, which will look for the modules in the `YANG_MODELS_PATH` directory defined during the installation.
+The tool will look for the given module in the `YANG_MODELS_PATH` directory defined during the installation.
 
 After the C source file is generated, it's necessary to add a copyright header on it and indent the code using `clang-format`.
 
