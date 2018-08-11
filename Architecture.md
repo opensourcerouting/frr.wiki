@@ -1,17 +1,17 @@
-![](https://s22.postimg.cc/d4y3kzak1/arch-before.png)
+![](https://s22.postimg.cc/nk49tv55t/arch-after.png)
 
 XXX
 
-![](https://s22.postimg.cc/3kegy3di9/arch-after.png)
+![](https://s22.postimg.cc/poomuyei9/arch-before.png)
 
 XXX
 
-![](https://s22.postimg.cc/ou238ygy9/nb-layer.png)
+![](https://s22.postimg.cc/5u2l8u70h/gen_nb_cbs.png)
 
 XXX
 
-![](https://s22.postimg.cc/6r90hqstd/transaction.png)
+![](https://s22.postimg.cc/rt8zw23a9/nb-layer2.png)
 
 XXX
 
-![](https://s22.postimg.cc/pwc9rhs1t/gen_nb_cbs.png)
+![](https://s22.postimg.cc/n7cvnpa1d/transaction.png)
