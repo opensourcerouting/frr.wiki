@@ -49,7 +49,7 @@ When writing a YANG module, it's highly recommended to follow the guidelines fro
 
 Some commands are more difficult to model and demand the use of more advanced YANG constructs like _choice_, _when_ and _must_ statements. **One key requirement is that it should be impossible to load an invalid JSON/XML configuration to FRR**. The YANG modules should model exactly what the CLI accepts in the form of commands, and all restrictions imposed by the CLI should be defined in the YANG models whenever possible. As we'll see later, not all constraints can be expressed using the YANG language and sometimes we'll need to resort to code-level validation in the northbound callbacks.
 
-> Tip: the [[Pyang Cheat Sheet]] page contains several commands that might be useful when writing a YANG module, like validating YANG files, indenting YANG files, validating instance data, etc.
+> Tip: the [[YANG tools]] page details several tools and commands that might be useful when writing a YANG module, like validating YANG files, indenting YANG files, validating instance data, etc.
 
 In the example YANG snippet below, we can see the use of the _must_ statement that prevents ripd from redistributing RIP routes into itself. Although ripd CLI doesn't allow the operator to enter _redistribute rip_ under _router rip_, we don't have the same protection when configuring ripd using other northbound interfaces (e.g. NETCONF). So without this constraint it would be possible to feed an invalid configuration to ripd (i.e. a bug).
 ```yang
@@ -154,7 +154,7 @@ These are the four main northbound configuration callbacks, as defined in the `l
 	 *    Pointer to store resource(s) allocated during the NB_EV_PREPARE
 	 *    phase. The same pointer can be used during the NB_EV_ABORT and
 	 *    NB_EV_APPLY phases to either release or make use of the allocated
-	 *    resource(s).
+	 *    resource(s). It's set to NULL when the event is NB_EV_VALIDATE.
 	 *
 	 * Returns:
 	 *    - NB_OK on success
@@ -185,7 +185,7 @@ These are the four main northbound configuration callbacks, as defined in the `l
 	 *    Pointer to store resource(s) allocated during the NB_EV_PREPARE
 	 *    phase. The same pointer can be used during the NB_EV_ABORT and
 	 *    NB_EV_APPLY phases to either release or make use of the allocated
-	 *    resource(s).
+	 *    resource(s). It's set to NULL when the event is NB_EV_VALIDATE.
 	 *
 	 * Returns:
 	 *    - NB_OK on success
@@ -250,23 +250,29 @@ Configuration transactions and their phases were described in detail in the [[Ar
 ```c
 /* Northbound events. */
 enum nb_event {
-	/*
-	 * The configuration callback is supposed to verify that the changes are
-	 * valid and prepare all resources required to apply them.
-	 */
-	NB_EV_PREPARE,
+        /*
+         * The configuration callback is supposed to verify that the changes are
+         * valid and can be applied.
+         */
+        NB_EV_VALIDATE,
 
-	/*
-	 * Transaction has failed, the configuration callback needs to release
-	 * all resources previously allocated.
-	 */
-	NB_EV_ABORT,
+        /*
+         * The configuration callback is supposed to prepare all resources
+         * required to apply the changes.
+         */
+        NB_EV_PREPARE,
 
-	/*
-	 * The configuration changes need to be applied. The changes can't be
-	 * rejected at this point.
-	 */
-	NB_EV_APPLY,
+        /*
+         * Transaction has failed, the configuration callback needs to release
+         * all resources previously allocated.
+         */
+        NB_EV_ABORT,
+
+        /*
+         * The configuration changes need to be applied. The changes can't be
+         * rejected at this point (errors are logged and ignored).
+         */
+        NB_EV_APPLY,
 };
 ```
 
@@ -284,6 +290,8 @@ static int ripd_instance_create(enum nb_event event,
         int socket;
 
         switch (event) {
+        case NB_EV_VALIDATE:
+                break;
         case NB_EV_PREPARE:
                 socket = rip_create_socket();
                 if (socket < 0)
@@ -306,7 +314,7 @@ static int ripd_instance_create(enum nb_event event,
 
 Note that the socket creation is an error-prone operation since it depends on the underlying operating system, so the socket must be created during the `NB_EV_PREPARE` phase and stored in `resource->fd`. This socket is then either closed or used depending on the outcome of the preparation phase of the whole transaction.
 
-During the `NB_EV_PREPARE` phase, the northbound callbacks must also validate if the intended changes are valid. As an example, FRR doesn't allow the operator to deconfigure active interfaces:
+During the `NB_EV_VALIDATE` phase, the northbound callbacks must validate if the intended changes are valid. As an example, FRR doesn't allow the operator to deconfigure active interfaces:
 ```c
 static int lib_interface_delete(enum nb_event event,
                                 const struct lyd_node *dnode)
@@ -316,13 +324,14 @@ static int lib_interface_delete(enum nb_event event,
         ifp = yang_dnode_get_entry(dnode);
 
         switch (event) {
-        case NB_EV_PREPARE:
+        case NB_EV_VALIDATE:
                 if (CHECK_FLAG(ifp->status, ZEBRA_INTERFACE_ACTIVE)) {
                         zlog_warn("%s: only inactive interfaces can be deleted",
                                   __func__);
                         return NB_ERR_VALIDATION;
                 }
                 break;
+        case NB_EV_PREPARE:
         case NB_EV_ABORT:
                 break;
         case NB_EV_APPLY:
@@ -370,14 +379,18 @@ ripd(config-router)#
 
 Now the ripd log:
 ```
-RIP: nb_configuration_callback: event [prepare] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
-RIP: nb_configuration_callback: event [prepare] op [modify] xpath [/frr-ripd:ripd/instance/default-metric] value [5]
-RIP: nb_configuration_callback: event [prepare] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
-RIP: nb_configuration_callback: event [prepare] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
-RIP: nb_configuration_callback: event [apply] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
-RIP: nb_configuration_callback: event [apply] op [modify] xpath [/frr-ripd:ripd/instance/default-metric] value [5]
-RIP: nb_configuration_callback: event [apply] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
-RIP: nb_configuration_callback: event [apply] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [validate] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [validate] op [modify] xpath [/frr-ripd:ripd/instance/default-metric] value [5]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [validate] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [validate] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [prepare] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [prepare] op [modify] xpath [/frr-ripd:ripd/instance/default-metric] value [5]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [prepare] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [prepare] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [apply] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [apply] op [modify] xpath [/frr-ripd:ripd/instance/default-metric] value [5]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [apply] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
+2018/08/27 18:57:38 RIP: nb_configuration_callback: event [apply] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
 ```
 
 #### Getting the data
