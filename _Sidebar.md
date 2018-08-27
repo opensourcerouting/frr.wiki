@@ -8,6 +8,6 @@
 - [[Plugins - Writing Your Own]]
 - [[YANG module translator]]
 - [[Advanced topics]]
-- [[Pyang Cheat Sheet]]
+- [[YANG tools]]
 - [[Demos]]
 - [[Links]]
