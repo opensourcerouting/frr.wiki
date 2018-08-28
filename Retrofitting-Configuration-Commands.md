@@ -36,7 +36,7 @@ The first step is to write a YANG module that models faithfully the commands tha
 
 The developer is free to choose whether to write a full YANG module or a partial YANG module and increment it gradually. For developers who lack experience with YANG it's probably a better idea to model one command at time.
 
-It's recommended to reuse definitions from standard YANG models whenever possible. As an example, the frr-ripd YANG module incorporated several parts of the IETF RIP YANG module. The repositories below contain big collections of YANG models that might be used as a reference:
+It's recommended to reuse definitions from standard YANG models whenever possible to facilitate the process of writing module translators using the [[YANG module translator]]. As an example, the frr-ripd YANG module incorporated several parts of the IETF RIP YANG module. The repositories below contain big collections of YANG models that might be used as a reference:
 * https://github.com/YangModels/yang
 * https://github.com/openconfig/public
 
