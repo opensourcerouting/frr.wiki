@@ -16,6 +16,9 @@
 
 ### Presentations
 
+* FRR Advanced Northbound API (May 2018)
+  * Slides: https://www.dropbox.com/s/zhybthruwocbqaw/netdef-frr-northbound.pdf?dl=1
+
 * Ok, We Got Data Models, Now What?
   * Video: https://www.youtube.com/watch?v=2oqkiZ83vAA
   * Slides: https://www.nanog.org/sites/default/files/20161017_Alvarez_Ok_We_Got_v1.pdf
