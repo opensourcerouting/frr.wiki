@@ -112,6 +112,13 @@
 * (Blog post) Simplifying Network Programmability with Model-Driven APIs: https://blogs.cisco.com/sp/simplifying-network-programmability-with-model-driven-apis
 * (Video introduction) Infrastructure as a Code Using YANG, OpenConfig and YDK: https://www.youtube.com/watch?v=G1b6vJW1R5w
 
+#### pyangbind
+
+> A plugin for pyang that creates Python bindings for a YANG model.
+
+* GitHub page: https://github.com/robshakir/pyangbind
+* Documentation: http://pynms.io/pyangbind/
+
 #### ConfD
 
 * Official webpage (for ConfD Basic): http://www.tail-f.com/confd-basic/
@@ -125,6 +132,12 @@
 * GitHub page: https://github.com/sysrepo/sysrepo
 * Official webpage: http://www.sysrepo.org/
 * Documentation: http://www.sysrepo.org/static/doc/html/
+
+#### Netopeer2
+
+> Netopeer2 is a set of tools implementing network configuration tools based on the NETCONF Protocol. This is the second generation of the toolset, originally available as the Netopeer project. Netopeer2 is based on the new generation of the NETCONF and YANG libraries - libyang and libnetconf2. The Netopeer server uses sysrepo as a NETCONF datastore implementation.
+
+* GitHub page: https://github.com/CESNET/Netopeer2
 
 #### Clixon
 
