@@ -31,17 +31,11 @@ The new northbound architectures, on the other hand, features a multitude of dif
 
 Figure 3 shows the internal view of the FRR northbound architecture. In this image we can see that northbound layer is an abstract entity positioned between the northbound callbacks and the northbound clients. The northbound layer is responsible to process the requests coming from the northbound clients and call the appropriate callbacks to satisfy these requests. The northbound plugins communicate with the northbound layer through a public API, which allow users to write third-party plugins that can be maintained separately. The northbound plugins, in turn, have their own APIs to communicate with external management clients.
 
-As mentioned before, the CLI (and all of its commands) will be maintained inside the FRR daemons, even though they also use the public northbound API. The goal in the long term is to move the CLI to a separate program just like any other management client. The [[Advanced Topics]] page describes the challenges of doing that.
-
-XXX
-
-
-
-
-
 | ![space-1.jpg](https://s22.postimg.cc/qmc3ocmep/nb-layer.png) | 
 |:--:| 
 | *Figure 3: new northbound architecture - internal view* |
+
+Initially the CLI (and all of its commands) will be maintained inside the FRR daemons. In the long term, however, the goal is to move the CLI to a separate program just like any other management client. The [[Advanced Topics]] page describes the motivations and challenges of doing that. Last but not least, the _libyang_ block inside the northbound layer is the engine that makes everything possible. The _libyang_ library will be described in more detail in the following sections.
 
 
 
@@ -70,26 +64,38 @@ The new northbound also features an experimental YANG module translator that wil
 
 ## Northbound Architecture
 
-XXX
-
 | ![space-1.jpg](https://s22.postimg.cc/z4ljsodht/lys_node.png) | 
 |:--:| 
 | *Figure 4: libyang's lys_node data structure* |
-
-XXX
 
 | ![space-1.jpg](https://s22.postimg.cc/6eynw1h7l/lyd_node.png) | 
 |:--:| 
 | *Figure 5: libyang's lyd_node data structure* |
 
-XXX
-
 | ![space-1.jpg](https://s22.postimg.cc/5cohdhiyp/ly_ctx.png) | 
 |:--:| 
 | *Figure 6: libyang's ly_ctx data structure* |
 
-XXX
-
 | ![space-1.jpg](https://s22.postimg.cc/8waf3bgjl/transactions.png) | 
 |:--:| 
 | *Figure 7: configuration transactions* |
+
+## Testing
+
+The new northbound adds the libyang library as a new mandatory dependency for FRR. To obtain and install this library, follow the steps below:
+```
+$ git clone https://github.com/CESNET/libyang
+$ cd libyang
+$ git checkout devel
+$ mkdir build ; cd build
+$ cmake -DENABLE_LYD_PRIV=ON ..
+$ make
+$ sudo make install
+```
+> NOTE: first make sure to install the libyang [requirements](https://github.com/CESNET/libyang#build-requirements).
+
+FRR needs libyang from version 0.16.7 or newer, which is maintained in the `devel` branch. libyang 0.15.x is maintained in the `master` branch and doesn't contain one small feature used by FRR (the `LY_CTX_DISABLE_SEARCHDIR_CWD` flag). FRR also makes use of the libyang's `ENABLE_LYD_PRIV` feature, which is disabled by default and needs to be enabled at compile time.
+
+It's advisable (but not required) to install sqlite3 and build FRR with `--enable-config-rollbacks` in order to have access to the configuration rollback feature.
+
+To test the northbound, the suggested method is to use the [[Transactional CLI]] with the _ripd_ daemon and play with the new commands. The `debug northbound` command can be used to see which northbound callbacks are called in response to the `commit` command. For reference, the [[Demos]] page shows a small demonstration of the transactional CLI in action and what it's capable of.
