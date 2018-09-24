@@ -17,7 +17,7 @@ But how can FRR support multiple sets of YANG models at the same time? There mus
 
 In order to support different sets of YANG modules without introducing the overhead of writing additional code, the solution is to create a mechanism that dynamically translates YANG instance data between non-native models to native models and vice-versa. Based on this idea, an experimental YANG module translator was implemented within the FRR northbound layer. The translator works by translating XPaths at runtime using translation tables provided by the user. The translator itself is modeled using YANG and users can create translators using simple JSON files.
 
-A YANG module translator consists of two components: deviation modules and translator tables.
+A YANG module translator consists of two components: deviation modules and translation tables.
 
 
 
@@ -332,7 +332,12 @@ Please check the logs for more details.
 
 Overall, this translation mechanism based on XPath mappings is simple and functional, but only to a certain extent. The native models need to be reasonably similar to the models that are going be translated, otherwise the translation is compromised and a good coverage can't be achieved. Other translation techniques must be investigated to address this shortcoming and make it possible to create more powerful YANG module translators.
 
-
+YANG module translators can be evaluated based on the following metrics:
+* Translation potential: is it possible to make complex translations, taking several variables into account?
+* Complexity: measure of how easy or hard it is to write a module translator.
+* Speed: measure of how fast the translation can be achieved. Translation speed is of fundamental importance, especially for operational data.
+* Robustness: can the translator be checked for inconsistencies at load time? A module translator based on scripts wouldn't fare well on this metric.
+* Round-trip conversions: can the translated data be translated back to the original format without information loss?
 
 
 
