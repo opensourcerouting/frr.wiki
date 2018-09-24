@@ -102,10 +102,82 @@ Use the _gen_northbound_callbacks_ tool to generate skeleton callbacks for the Y
 $ tools/gen_northbound_callbacks frr-ripd > ripd/rip_northbound.c
 ```
 
-The tool will look for the given module in the `YANG_MODELS_PATH` directory defined during the installation.
+The tool will look for the given module in the `YANG_MODELS_PATH` directory defined during the installation. For each schema node of the YANG module, the tool will generate skeleton callbacks based on the properties of the node. Example:
+```c
+/*
+ * XPath: /frr-ripd:ripd/instance
+ */
+static int ripd_instance_create(enum nb_event event,
+                                const struct lyd_node *dnode,
+                                union nb_resource *resource)
+{
+        /* TODO: implement me. */
+        return NB_OK;
+}
+
+static int ripd_instance_delete(enum nb_event event,
+                                const struct lyd_node *dnode)
+{
+        /* TODO: implement me. */
+        return NB_OK;
+}
+
+/*
+ * XPath: /frr-ripd:ripd/instance/allow-ecmp
+ */
+static int ripd_instance_allow_ecmp_modify(enum nb_event event,
+                                           const struct lyd_node *dnode,
+                                           union nb_resource *resource)
+{
+        /* TODO: implement me. */
+        return NB_OK;
+}
+
+[snip]
+
+const struct frr_yang_module_info frr_ripd_info = {
+        .name = "frr-ripd",
+        .nodes = {
+                {
+                        .xpath = "/frr-ripd:ripd/instance",
+                        .cbs.create = ripd_instance_create,
+                        .cbs.delete = ripd_instance_delete,
+                },
+                {
+                        .xpath = "/frr-ripd:ripd/instance/allow-ecmp",
+                        .cbs.modify = ripd_instance_allow_ecmp_modify,
+                },
+                [snip]
+                {
+                        .xpath = "/frr-ripd:ripd/state/routes/route",
+                        .cbs.get_next = ripd_state_routes_route_get_next,
+                        .cbs.get_keys = ripd_state_routes_route_get_keys,
+                        .cbs.lookup_entry = ripd_state_routes_route_lookup_entry,
+                },
+                {
+                        .xpath = "/frr-ripd:ripd/state/routes/route/prefix",
+                        .cbs.get_elem = ripd_state_routes_route_prefix_get_elem,
+                },
+                {
+                        .xpath = "/frr-ripd:ripd/state/routes/route/next-hop",
+                        .cbs.get_elem = ripd_state_routes_route_next_hop_get_elem,
+                },
+                {
+                        .xpath = "/frr-ripd:ripd/state/routes/route/interface",
+                        .cbs.get_elem = ripd_state_routes_route_interface_get_elem,
+                },
+                {
+                        .xpath = "/frr-ripd:ripd/state/routes/route/metric",
+                        .cbs.get_elem = ripd_state_routes_route_metric_get_elem,
+                },
+                {
+                        .xpath = "/frr-ripd:clear-rip-route",
+                        .cbs.rpc = clear_rip_route_rpc,
+                },
+                [snip]
+```
 
 After the C source file is generated, it's necessary to add a copyright header on it and indent the code using `clang-format`.
-
 
 
 
@@ -113,10 +185,22 @@ After the C source file is generated, it's necessary to add a copyright header o
 
 ### Step 3: update the _frr_yang_module_info_ array of all relevant daemons
 
-We must inform the northbound about which daemons will implement the new YANG module. This is done by updating the _frr_yang_module_info_ of these daemons.
+We must inform the northbound about which daemons will implement the new YANG module. This is done by updating the `frr_daemon_info` structure of these daemons, with help of the `FRR_DAEMON_INFO` macro.
 
 When a YANG module is specific to a single daemon, like the frr-ripd module, then only the corresponding daemon should be updated. When the YANG module is related to a subset of libfrr (e.g. route-maps), then all FRR daemons that make use of that subset must be updated.
 
+Example:
+```c
+static const struct frr_yang_module_info *ripd_yang_modules[] = {
+        &frr_interface_info,
+        &frr_ripd_info,
+};
+ 
+FRR_DAEMON_INFO(ripd, RIP, .vty_port = RIP_VTY_PORT,
+                [snip]
+                .yang_modules = ripd_yang_modules,
+                .n_yang_modules = array_size(ripd_yang_modules), )
+```
 
 
 <a name="step4"/>
@@ -148,7 +232,7 @@ These are the four main northbound configuration callbacks, as defined in the `l
 	 *    nb_event for more details.
 	 *
 	 * dnode
-	 *    libyang data node that is being created
+	 *    libyang data node that is being created.
 	 *
 	 * resource
 	 *    Pointer to store resource(s) allocated during the NB_EV_PREPARE
@@ -157,10 +241,11 @@ These are the four main northbound configuration callbacks, as defined in the `l
 	 *    resource(s). It's set to NULL when the event is NB_EV_VALIDATE.
 	 *
 	 * Returns:
-	 *    - NB_OK on success
-	 *    - NB_ERR_VALIDATION when a validation error occurred
-	 *    - NB_ERR_RESOURCE when the callback failed to allocate a resource
-	 *    - NB_ERR for other errors
+	 *    - NB_OK on success.
+	 *    - NB_ERR_VALIDATION when a validation error occurred.
+	 *    - NB_ERR_RESOURCE when the callback failed to allocate a resource.
+	 *    - NB_ERR_INCONSISTENCY when an inconsistency was detected.
+	 *    - NB_ERR for other errors.
 	 */
 	int (*create)(enum nb_event event, const struct lyd_node *dnode,
 		      union nb_resource *resource);
@@ -188,10 +273,11 @@ These are the four main northbound configuration callbacks, as defined in the `l
 	 *    resource(s). It's set to NULL when the event is NB_EV_VALIDATE.
 	 *
 	 * Returns:
-	 *    - NB_OK on success
-	 *    - NB_ERR_VALIDATION when a validation error occurred
-	 *    - NB_ERR_RESOURCE when the callback failed to allocate a resource
-	 *    - NB_ERR for other errors
+	 *    - NB_OK on success.
+	 *    - NB_ERR_VALIDATION when a validation error occurred.
+	 *    - NB_ERR_RESOURCE when the callback failed to allocate a resource.
+	 *    - NB_ERR_INCONSISTENCY when an inconsistency was detected.
+	 *    - NB_ERR for other errors.
 	 */
 	int (*modify)(enum nb_event event, const struct lyd_node *dnode,
 		      union nb_resource *resource);
@@ -210,12 +296,13 @@ These are the four main northbound configuration callbacks, as defined in the `l
 	 *    nb_event for more details.
 	 *
 	 * dnode
-	 *    libyang data node that is being deleted
+	 *    libyang data node that is being deleted.
 	 *
 	 * Returns:
-	 *    - NB_OK on success
-	 *    - NB_ERR_VALIDATION when a validation error occurred
-	 *    - NB_ERR for other errors
+	 *    - NB_OK on success.
+	 *    - NB_ERR_VALIDATION when a validation error occurred.
+	 *    - NB_ERR_INCONSISTENCY when an inconsistency was detected.
+	 *    - NB_ERR for other errors.
 	 */
 	int (*delete)(enum nb_event event, const struct lyd_node *dnode);
 
@@ -230,12 +317,13 @@ These are the four main northbound configuration callbacks, as defined in the `l
 	 *    nb_event for more details.
 	 *
 	 * dnode
-	 *    libyang data node that is being moved
+	 *    libyang data node that is being moved.
 	 *
 	 * Returns:
-	 *    - NB_OK on success
-	 *    - NB_ERR_VALIDATION when a validation error occurred
-	 *    - NB_ERR for other errors
+	 *    - NB_OK on success.
+	 *    - NB_ERR_VALIDATION when a validation error occurred.
+	 *    - NB_ERR_INCONSISTENCY when an inconsistency was detected.
+	 *    - NB_ERR for other errors.
 	 */
 	int (*move)(enum nb_event event, const struct lyd_node *dnode);
 ```
@@ -243,6 +331,8 @@ These are the four main northbound configuration callbacks, as defined in the `l
 Since skeleton northbound callbacks are generated automatically by the _gen_northbound_callbacks_ tool, the developer doesn't need to worry about which callbacks need to be implemented.
 
 > NOTE: once a daemon starts, it reads its YANG modules and validates that all required northbound callbacks were implemented. If any northbound callback is missing, an error is logged and the program exists.
+
+
 
 #### Transaction phases
 
@@ -363,13 +453,13 @@ static int ripd_instance_distance_default_modify(enum nb_event event,
 }
 ```
 
-During development it's recommend to use the _debug northbound_ command to debug configuration transaction and see what callbacks are being called. Example:
+During development it's recommend to use the _debug northbound_ command to debug configuration transactions and see what callbacks are being called. Example:
 ```
 ripd# conf t
 ripd(config)# debug northbound
 ripd(config)# router rip
-ripd(config-router)# default-metric 5
-ripd(config-router)# redis
+ripd(config-router)# allow-ecmp
+ripd(config-router)# network eth0
 ripd(config-router)# redistribute ospf metric 2
 ripd(config-router)# commit
 % Configuration committed successfully.
@@ -379,25 +469,31 @@ ripd(config-router)#
 
 Now the ripd log:
 ```
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [validate] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [validate] op [modify] xpath [/frr-ripd:ripd/instance/default-metric] value [5]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [validate] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [validate] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [prepare] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [prepare] op [modify] xpath [/frr-ripd:ripd/instance/default-metric] value [5]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [prepare] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [prepare] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [apply] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [apply] op [modify] xpath [/frr-ripd:ripd/instance/default-metric] value [5]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [apply] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
-2018/08/27 18:57:38 RIP: nb_configuration_callback: event [apply] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
+2018/09/23 12:43:59 RIP: northbound callback: event [validate] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
+2018/09/23 12:43:59 RIP: northbound callback: event [validate] op [modify] xpath [/frr-ripd:ripd/instance/allow-ecmp] value [true]
+2018/09/23 12:43:59 RIP: northbound callback: event [validate] op [create] xpath [/frr-ripd:ripd/instance/interface[.='eth0']] value [eth0]
+2018/09/23 12:43:59 RIP: northbound callback: event [validate] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
+2018/09/23 12:43:59 RIP: northbound callback: event [validate] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
+2018/09/23 12:43:59 RIP: northbound callback: event [prepare] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
+2018/09/23 12:43:59 RIP: northbound callback: event [prepare] op [modify] xpath [/frr-ripd:ripd/instance/allow-ecmp] value [true]
+2018/09/23 12:43:59 RIP: northbound callback: event [prepare] op [create] xpath [/frr-ripd:ripd/instance/interface[.='eth0']] value [eth0]
+2018/09/23 12:43:59 RIP: northbound callback: event [prepare] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
+2018/09/23 12:43:59 RIP: northbound callback: event [prepare] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
+2018/09/23 12:43:59 RIP: northbound callback: event [apply] op [create] xpath [/frr-ripd:ripd/instance] value [(none)]
+2018/09/23 12:43:59 RIP: northbound callback: event [apply] op [modify] xpath [/frr-ripd:ripd/instance/allow-ecmp] value [true]
+2018/09/23 12:43:59 RIP: northbound callback: event [apply] op [create] xpath [/frr-ripd:ripd/instance/interface[.='eth0']] value [eth0]
+2018/09/23 12:43:59 RIP: northbound callback: event [apply] op [create] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(none)]
+2018/09/23 12:43:59 RIP: northbound callback: event [apply] op [modify] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']/metric] value [2]
+2018/09/23 12:43:59 RIP: northbound callback: event [apply] op [apply_finish] xpath [/frr-ripd:ripd/instance/redistribute[protocol='ospf']] value [(null)]
 ```
+
+
 
 #### Getting the data
 
 One parameter that is common to all northbound configuration callbacks is the `dnode` parameter. This is a libyang data node structure that contains information relative to the configuration change that is being performed. For `create` callbacks, it contains the configuration node that is being added. For `delete` callbacks, it contains the configuration node that is being deleted. For `modify` callbacks, it contains the configuration node that is being modified.
 
-In order to get the actual data value out of the `dnode` variable, we need to use the `yang_dnode_get_*()` wrappers documented in _lib/northbound_wrappers.h_.
+In order to get the actual data value out of the `dnode` variable, we need to use the `yang_dnode_get_*()` wrappers documented in _lib/yang_wrappers.h_.
 
 The advantage of passing a `dnode` structure to the northbound callbacks is that the whole candidate being committed is made available, so the callbacks can obtain values from other portions of the configuration if necessary. This can be done by providing an xpath expression to the second parameter of the `yang_dnode_get_*()` wrappers to specify the element we want to get. The example below shows a callback that gets the values of two leaves that are part of the same list entry:
 ```c
@@ -444,13 +540,53 @@ Several commands need to check if the new value entered by the user is the same 
 
 The northbound callbacks on the other hand don't need to perform this check since they act on effective configuration changes. Using the CLI as an example, if the operator enters the same command multiple times, the northbound layer will detect that nothing has changed in the configuration and will avoid calling the northbound callbacks unnecessarily.
 
+In some cases, however, it might be desirable to check for inconsistencies and notify the northbound when that happens:
+```c
+/*
+ * XPath: /frr-ripd:ripd/instance/interface
+ */
+static int ripd_instance_interface_create(enum nb_event event,
+                                          const struct lyd_node *dnode,
+                                          union nb_resource *resource)
+{
+        const char *ifname;
+
+        if (event != NB_EV_APPLY)
+                return NB_OK;
+
+        ifname = yang_dnode_get_string(dnode, NULL);
+
+        return rip_enable_if_add(ifname);
+}
+```
+```c
+/* Add interface to rip_enable_if. */
+int rip_enable_if_add(const char *ifname)
+{
+        int ret;
+
+        ret = rip_enable_if_lookup(ifname);
+        if (ret >= 0)
+                return NB_ERR_INCONSISTENCY;
+
+        vector_set(rip_enable_interface,
+                   XSTRDUP(MTYPE_RIP_INTERFACE_STRING, ifname));
+
+        rip_enable_apply_all(); /* TODOVJ */
+
+        return NB_OK;
+}
+```
+
+In the example above, the `rip_enable_if_add()` function should never return `NB_ERR_INCONSISTENCY` in normal conditions. This is because the northbound layer guarantees that the same interface will never be added more than once (except when it's removed and re-added again). But to be on the safe side it's probably wise to check for internal inconsistencies to ensure everything is working as expected.
+
 
 
 #### Default values
 
 Whenever creating a new presence-container or list entry, it's usually necessary to initialize certain variables to their default values. FRR most of the time uses special constants for that purpose (e.g. `RIP_DEFAULT_METRIC_DEFAULT`, `DFLT_BGP_HOLDTIME`, etc). Now that we have YANG models, we want to fetch the default values from these models instead. This will allow us to changes default values smoothly without needing to touch the code. Better yet, it will allow users to create YANG deviations to define custom default values easily.
 
-To fetch default values from the loaded YANG models, use the `yang_get_default_*()` wrapper functions (e.g. `yang_get_default_bool()`) documented in _lib/northbound_wrappers.h_.
+To fetch default values from the loaded YANG models, use the `yang_get_default_*()` wrapper functions (e.g. `yang_get_default_bool()`) documented in _lib/yang_wrappers.h_.
 
 Example:
 ```c
@@ -466,6 +602,8 @@ int rip_create(int socket)
 }
 ```
 
+
+
 #### Configuration options are edited individually
 
 Several CLI commands edit multiple configuration options at the same time. Some examples taken from ripd:
@@ -478,9 +616,9 @@ Several CLI commands edit multiple configuration options at the same time. Some 
   - _/frr-ripd:ripd/instance/distance/source/distance_
   - _/frr-ripd:ripd/instance/distance/source/access-list_
 
-In the new northbound model, there's one or more separate callbacks for each configuration option. This usually has implications when converting code from CLI commands to the northbound commands. An example of this is the following commit from ripd: [9fe08059](https://github.com/opensourcerouting/frr/commit/9fe080593c853a5bef6ff4e2a7092dee649cf801). The `rip_distance_set()` and `rip_distance_unset()` functions were torn apart and their code split into a few different callbacks.
+In the new northbound model, there's one or more separate callbacks for each configuration option. This usually has implications when converting code from CLI commands to the northbound commands. An example of this is the following commit from ripd: [7cf2f2eaf](https://github.com/opensourcerouting/frr/commit/7cf2f2eaf43ef5df294625d1ab4c708db8293510). The `rip_distance_set()` and `rip_distance_unset()` functions were torn apart and their code split into a few different callbacks.
 
-For lists and presence-containers, it's possible to use the `yang_dnode_set_entry()` function to set attach user data to a libyang data node, and then retrieve this value in the other callbacks using the `yang_dnode_get_entry()` function. Example:
+For lists and presence-containers, it's possible to use the `yang_dnode_set_entry()` function to attach user data to a libyang data node, and then retrieve this value in the other callbacks (for the same node or any of its children) using the `yang_dnode_get_entry()` function. Example:
 ```c
 static int ripd_instance_distance_source_create(enum nb_event event,
                                                 const struct lyd_node *dnode,
@@ -526,6 +664,143 @@ ripd_instance_distance_source_distance_modify(enum nb_event event,
 }
 ```
 
+Commands that edit multiple configuration options at the same time can also use the `apply_finish` optional callback, documented as follows in the _lib/northbound.h_ file:
+```c
+	/*
+	 * Optional configuration callback for YANG lists and containers.
+	 *
+	 * The 'apply_finish' callbacks are called after all other callbacks
+	 * during the apply phase (NB_EV_APPLY). These callbacks are called only
+	 * under one of the following two cases:
+	 * * The container or a list entry has been created;
+	 * * Any change is made within the descendants of the list entry or
+	 *   container (e.g. a child leaf was modified, created or deleted).
+	 *
+	 * This callback is useful in the cases where a single event should be
+	 * triggered regardless if the container or list entry was changed once
+	 * or multiple times.
+	 *
+	 * dnode
+	 *    libyang data node from the YANG list or container.
+	 */
+	void (*apply_finish)(const struct lyd_node *dnode);
+```
+
+Here's an example of how this callback can be used:
+```c
+/*
+ * XPath: /frr-ripd:ripd/instance/timers/
+ */
+static void ripd_instance_timers_apply_finish(const struct lyd_node *dnode)
+{
+        /* Reset update timer thread. */
+        rip_event(RIP_UPDATE_EVENT, 0);
+}
+```
+```c
+                {
+                        .xpath = "/frr-ripd:ripd/instance/timers",
+                        .cbs.apply_finish = ripd_instance_timers_apply_finish,
+                        .cbs.cli_show = cli_show_rip_timers,
+                },
+                {
+                        .xpath = "/frr-ripd:ripd/instance/timers/flush-interval",
+                        .cbs.modify = ripd_instance_timers_flush_interval_modify,
+                },
+                {
+                        .xpath = "/frr-ripd:ripd/instance/timers/holddown-interval",
+                        .cbs.modify = ripd_instance_timers_holddown_interval_modify,
+                },
+                {
+                        .xpath = "/frr-ripd:ripd/instance/timers/update-interval",
+                        .cbs.modify = ripd_instance_timers_update_interval_modify,
+                },
+```
+
+In this example, we want to call the `rip_event()` function only once regardless if all RIP timers were modified or only one of them. Without the `apply_finish` callback we'd need to call `rip_event()` in the `modify` callback of each timer (a YANG leaf), resulting in redundant call to the `rip_event()` function if multiple timers are changed at once.
+
+
+
+#### Bonus: libyang user types
+
+When writing YANG modules, it's advisable to create derived types for data types that are used on multiple places (e.g. MAC addresses, IS-IS networks, etc). Here's how [RFC 7950](https://tools.ietf.org/html/rfc7950#page-25) defines derived types:
+>   YANG can define derived types from base types using the "typedef"
+>   statement.  A base type can be either a built-in type or a derived
+>   type, allowing a hierarchy of derived types.
+>
+>   A derived type can be used as the argument for the "type" statement.
+>
+>   YANG Example:
+>
+>     typedef percent {
+>       type uint8 {
+>         range "0 .. 100";
+>       }
+>     }
+>
+>     leaf completed {
+>       type percent;
+>     }
+
+Derived types are essentially built-in types with imposed restrictions. As an example, the `ipv4-address` derived type from IETF is defined using the `string` built-in type with a `pattern` constraint (a regular expression):
+```
+   typedef ipv4-address {
+     type string {
+       pattern
+         '(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.){3}'
+       +  '([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])'
+       + '(%[\p{N}\p{L}]+)?';
+     }
+     description
+       "The ipv4-address type represents an IPv4 address in
+        dotted-quad notation.  The IPv4 address may include a zone
+        index, separated by a % sign.
+
+        The zone index is used to disambiguate identical address
+        values.  For link-local addresses, the zone index will
+        typically be the interface index number or the name of an
+        interface.  If the zone index is not present, the default
+        zone of the device will be used.
+
+        The canonical format for the zone index is the numerical
+        format";
+   }
+```
+
+Sometimes, however, it's desirable to have a binary representation of the derived type that is different from the associated built-in type. Taking the `ipv4-address` example above, it would be more convenient to manipulate this YANG type using `in_addr` structures instead of strings. libyang allow us to do that using the user types plugin: https://netopeer.liberouter.org/doc/libyang/master/howtoschemaplugins.html#usertypes
+
+Here's how the the `ipv4-address` derived type is implemented in FRR (_yang/libyang_plugins/frr_user_types.c_):
+```c
+static int ipv4_address_store_clb(const char *type_name, const char *value_str,
+                                  lyd_val *value, char **err_msg)
+{
+        value->ptr = malloc(sizeof(struct in_addr));
+        if (!value->ptr)
+                return 1;
+
+        if (inet_pton(AF_INET, value_str, value->ptr) != 1) {
+                free(value->ptr);
+                return 1;
+        }
+
+        return 0;
+}
+```
+```c
+struct lytype_plugin_list frr_user_types[] = {
+        {"ietf-inet-types", "2013-07-15", "ipv4-address",
+         ipv4_address_store_clb, free},
+        {"ietf-inet-types", "2013-07-15", "ipv4-address-no-zone",
+         ipv4_address_store_clb, free},
+        [snip]
+        {NULL, NULL, NULL, NULL, NULL} /* terminating item */
+};
+```
+
+Now, in addition to the string representation of the data value, libyang will also store the data in the binary format we specified (an `in_addr` structure).
+
+Whenever a new derived type is implemented in FRR, it's also recommended to write new wrappers in the _lib/yang_wrappers.c_ file (e.g. `yang_dnode_get_ipv4()`, `yang_get_default_ipv4()`, etc).
+
 
 
 <a name="step5"/>
@@ -538,9 +813,10 @@ For protocol daemons, it's recommended to put all CLI commands on a separate C f
 
 For libfrr commands, it's not possible to centralize all commands in a single file because the _extract.pl_ script from _vtysh_ treats commands differently depending on the file in which they are defined (e.g. DEFUNs from _lib/routemap.c_ are installed using the `VTYSH_RMAP` constant, which identifies the daemons that support route-maps). In this case, the CLI commands should be rewritten but maintained in the same file.
 
-Since all CLI configuration commands from FRR will need to be rewritten, this is an excellent opportunity to rework this part of the code to make the commands easier to maintain and extend. These are the two main recommendations:
+Since all CLI configuration commands from FRR will need to be rewritten, this is an excellent opportunity to rework this part of the code to make the commands easier to maintain and extend. These are the three main recommendations:
 1. Always use DEFPY instead of DEFUN to improve code readability.
 2. Always try to join multiple DEFUNs into a single DEFPY whenever possible. As an example, there's no need to have both `distance (1-255) A.B.C.D/M` and `distance (1-255) A.B.C.D/M WORD` when a single `distance (1-255) A.B.C.D/M [WORD]` would suffice.
+3. When necessary, create a separate DEFPY for `no` commands so that part of the configuration command can be made optional for convenience. Example: `no timers basic [(5-2147483647) (5-2147483647) (5-2147483647)]`. In this example, everything after `no timers basic` is ignored by FRR, so it makes sense to accept `no timers basic` as a valid command. But it also makes sense to accept all parameters (`no timers basic (5-2147483647) (5-2147483647) (5-2147483647)`) to make it easier to remove the command just by prefixing a "no" to it.
 
 To rewrite a CLI command as a dumb wrapper around the northbound callbacks, use the `nb_cli_cfg_change()` function. This function accepts as a parameter an array of `cli_config_change` structures that specify the changes that need to performed on the candidate configuration. Here's the declaration of this structure (taken from the _lib/northbound_cli.h_ file):
 ```c
