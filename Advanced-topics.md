@@ -137,6 +137,14 @@ As explained in the [[Transactional CLI]] page, all commands introduced by the t
 
 
 
+### Check the integrity of the loaded YANG modules
+
+The FRR daemons can crash if they load YANG modules that are either outdated (e.g. from a previous release) or compromised somehow. In the long term it's probably a good idea to use SHA-256 checksumming to ensure the integrity of the loaded YANG modules.
+
+
+
+
+
 ### Detecting type mismatches at compile-time
 
 As described in the [[Retrofitting Configuration Commands]] page, the northbound configuration callbacks detect type mismatches at runtime when fetching data from the the `dnode` parameter (which represents the configuration node being created, modified, deleted or moved). When a type mismatch is detected, the program aborts and displays a backtrace showing where the problem happened. It would be desirable to detect such type mismatches at compile-time, the earlier the problems are detected the sooner they are fixed.
