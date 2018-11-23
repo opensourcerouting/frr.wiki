@@ -137,13 +137,6 @@ As explained in the [[Transactional CLI]] page, all commands introduced by the t
 
 
 
-### Check the integrity of the loaded YANG modules
-
-The FRR daemons can crash if they load YANG modules that are either outdated (e.g. from a previous release) or compromised somehow. In the long term it's probably a good idea to use SHA-256 checksumming to ensure the integrity of the loaded YANG modules.
-
-
-
-
 
 ### Detecting type mismatches at compile-time
 
