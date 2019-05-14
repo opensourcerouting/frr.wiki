@@ -1,7 +1,9 @@
 ## Transactional CLI
 
 This short demo shows some of the capabilities of the new transactional CLI:
-[![asciicast](https://asciinema.org/a/rkZAGuuiCnsUMjfcqyBc0npbx.png)](https://asciinema.org/a/rkZAGuuiCnsUMjfcqyBc0npbx)
+[![asciicast](https://asciinema.org/a/jfV2Ud6GcDZPwekmgpchirIYQ.png)](https://asciinema.org/a/jfV2Ud6GcDZPwekmgpchirIYQ)
+
+
 
 
 ## ConfD + NETCONF + Cisco YDK
@@ -10,5 +12,4 @@ This is a very simple demo of _ripd_ being configured by a python script. The sc
 
 * Script used in the demo: https://gist.github.com/rwestphal/defa9bd1ccf216ab082d4711ae402f95
 
-[![asciicast](https://asciinema.org/a/6U4lkLybnZjq5TADbZ4rubTkX.png)](https://asciinema.org/a/6U4lkLybnZjq5TADbZ4rubTkX)
-
+[![asciicast](https://asciinema.org/a/xKuOWbyGVtiD239dksyRvgTAD.png)](https://asciinema.org/a/xKuOWbyGVtiD239dksyRvgTAD)
