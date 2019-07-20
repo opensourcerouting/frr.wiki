@@ -819,7 +819,8 @@ frr:
 
 ### Verification - Control Plane
 
-#### LSP of RT11
+![s2](https://user-images.githubusercontent.com/931662/61582441-9551e500-ab01-11e9-8f6f-400ee3fba927.png)
+
 ```
 # show isis database detail 0000.0000.0011
 Area 1:
@@ -896,7 +897,7 @@ debian.00-00             1233   0x00000009  0x7bd4     683    0/0/0
     Metric: 50
 ```
 
-#### Router RT11
+##### Router RT11
 
 ```
 # show isis ppr
@@ -921,7 +922,7 @@ I>* 6000:2::2/128 [115/0] via fe80::c2a:54ff:fe39:bff7, eth-rt21, 00:01:33
 I>* 6000:2::3/128 [115/1500] via fe80::c2a:54ff:fe39:bff7, eth-rt21, 00:01:33
 ```
 
-#### Router RT12
+##### Router RT12
 
 ```
 # show isis ppr
@@ -937,7 +938,7 @@ I>* 6000:2::3/128 [115/1500] via fe80::c2a:54ff:fe39:bff7, eth-rt21, 00:01:33
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
 
-#### Router RT13
+##### Router RT13
 
 ```
 # show isis ppr
@@ -953,7 +954,7 @@ I>* 6000:2::3/128 [115/1500] via fe80::c2a:54ff:fe39:bff7, eth-rt21, 00:01:33
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
 
-#### Router RT14
+##### Router RT14
 
 ```
 # show isis ppr
@@ -978,7 +979,7 @@ I>* 6000:1::2/128 [115/0] via fe80::58ea:78ff:fe00:92c1, eth-rt23, 00:01:36
 I>* 6000:1::3/128 [115/1500] via fe80::58ea:78ff:fe00:92c1, eth-rt23, 00:01:36
 ```
 
-#### Router RT21
+##### Router RT21
 
 ```
 # show isis ppr
@@ -1005,7 +1006,7 @@ I>* 6000:2::1/128 [115/50] via fe80::c88e:7fff:fe5f:a08d, eth-rt22, 00:01:38
 I>* 6000:2::2/128 [115/0] via fe80::8b2:9eff:fe98:f66a, eth-rt32, 00:01:38
 ```
 
-#### Router RT22
+##### Router RT22
 
 ```
 # show isis ppr
@@ -1029,7 +1030,7 @@ I>* 6000:1::1/128 [115/50] via fe80::2cb5:edff:fe60:29b1, eth-rt21, 00:01:38
 I>* 6000:2::1/128 [115/50] via fe80::e8d9:63ff:fea3:177b, eth-rt23, 00:01:38
 ```
 
-#### Router RT23
+##### Router RT23
 
 ```
 # show isis ppr
@@ -1056,7 +1057,7 @@ I>* 6000:2::2/128 [115/0] via fe80::f40a:66ff:fefc:5c32, eth-rt14, 00:01:40
 I>* 6000:2::3/128 [115/1500] via fe80::f40a:66ff:fefc:5c32, eth-rt14, 00:01:40
 ```
 
-#### Router RT31
+##### Router RT31
 
 ```
 # show isis ppr
@@ -1072,7 +1073,7 @@ I>* 6000:2::3/128 [115/1500] via fe80::f40a:66ff:fefc:5c32, eth-rt14, 00:01:40
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
 
-#### Router RT32
+##### Router RT32
 
 ```
 # show isis ppr
@@ -1096,7 +1097,7 @@ I>* 6000:1::2/128 [115/0] via 4000:113::21, eth-rt21, 00:01:42
 I>* 6000:2::2/128 [115/0] via 4000:121::41, eth-sw1, 00:01:42
 ```
 
-#### Router RT33
+##### Router RT33
 
 ```
 # show isis ppr
@@ -1120,7 +1121,7 @@ I>* 6000:1::2/128 [115/0] via 4000:121::41, eth-sw1, 00:01:43
 I>* 6000:2::2/128 [115/0] via 4000:116::23, eth-rt23, 00:01:43
 ```
 
-#### Router RT34
+##### Router RT34
 
 ```
 # show isis ppr
@@ -1136,7 +1137,7 @@ I>* 6000:2::2/128 [115/0] via 4000:116::23, eth-rt23, 00:01:43
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
 
-#### Router RT41
+##### Router RT41
 
 ```
 # show isis ppr
@@ -1192,3 +1193,5 @@ traceroute to fd00:20:1::1 (fd00:20:1::1), 30 hops max, 80 byte packets
  4  * * *
  5  fd00:20:1::1 (fd00:20:1::1)  0.235 ms  0.106 ms  0.091 ms
 ```
+
+![s1](https://user-images.githubusercontent.com/931662/61582398-d4cc0180-ab00-11e9-83a8-d219f98010b9.png)
