@@ -1,6 +1,17 @@
-### Install
+### Table of Contents  
+* [Software](#software)
+* [Topology](#topology)
+* [Configuration](#configuration)
+* [Verification - Control Plane](#verification-cplane)
+* [Verification - Forwarding Plane](#verification-fplane)
+
+<a name="software"/>
+
+### Software
 
 The FRR PPR implementation for IS-IS is available here: https://github.com/opensourcerouting/frr/tree/isisd-ppr
+
+<a name="topology"/>
 
 ### Topology
 ```
@@ -60,6 +71,8 @@ The FRR PPR implementation for IS-IS is available here: https://github.com/opens
                                          |       |
                                          +-------+
 ```
+
+<a name="configuration"/>
 
 ### Configuration
 ```yaml
@@ -817,6 +830,8 @@ frr:
     !
 ```
 
+<a name="verification-cplane"/>
+
 ### Verification - Control Plane
 
 ![s2](https://user-images.githubusercontent.com/931662/61582441-9551e500-ab01-11e9-8f6f-400ee3fba927.png)
@@ -1160,6 +1175,8 @@ Codes: K - kernel route, C - connected, S - static, R - RIPng,
 I>* 6000:1::2/128 [115/0] via fe80::b4b9:60ff:feee:3c73, eth-sw1, 00:01:46
 I>* 6000:2::2/128 [115/0] via fe80::bc2a:d9ff:fe65:97f2, eth-sw1, 00:01:46
 ```
+
+<a name="verification-fplane"/>
 
 ### Verification - Forwarding Plane
 ```
