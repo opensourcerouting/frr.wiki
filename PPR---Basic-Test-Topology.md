@@ -813,3 +813,269 @@ frr:
     debug isis lsp-gen
     !
 ```
+
+### Verification
+
+#### Router RT11
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position  Status  Uptime    
+ --------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Tail-End  -       -         
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Tail-End  -       -         
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Tail-End  -       -         
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Head-End  Up      00:45:41  
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Head-End  Up      00:45:41  
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Head-End  Up      00:45:41  
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, D - SHARP, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued route, r - rejected route
+
+I>* 6000:2::1/128 [115/50] via fe80::c2a:54ff:fe39:bff7, eth-rt21, 00:01:33
+I>* 6000:2::2/128 [115/0] via fe80::c2a:54ff:fe39:bff7, eth-rt21, 00:01:33
+I>* 6000:2::3/128 [115/1500] via fe80::c2a:54ff:fe39:bff7, eth-rt21, 00:01:33
+```
+
+#### Router RT12
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position  Status  Uptime  
+ ------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path  -       -       
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Off-Path  -       -       
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Off-Path  -       -       
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path  -       -       
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Off-Path  -       -       
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Off-Path  -       -       
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+```
+
+#### Router RT13
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position  Status  Uptime  
+ ------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path  -       -       
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Off-Path  -       -       
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Off-Path  -       -       
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path  -       -       
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Off-Path  -       -       
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Off-Path  -       -       
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+```
+
+#### Router RT14
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position  Status  Uptime    
+ --------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Head-End  Up      00:45:45  
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Head-End  Up      00:45:45  
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Head-End  Up      00:45:45  
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Tail-End  -       -         
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Tail-End  -       -         
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Tail-End  -       -         
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, D - SHARP, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued route, r - rejected route
+
+I>* 6000:1::1/128 [115/50] via fe80::58ea:78ff:fe00:92c1, eth-rt23, 00:01:36
+I>* 6000:1::2/128 [115/0] via fe80::58ea:78ff:fe00:92c1, eth-rt23, 00:01:36
+I>* 6000:1::3/128 [115/1500] via fe80::58ea:78ff:fe00:92c1, eth-rt23, 00:01:36
+```
+
+#### Router RT21
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position   Status  Uptime    
+ ---------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Mid-Point  Up      00:45:46  
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Mid-Point  Up      00:45:46  
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Mid-Point  Up      00:45:46  
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Mid-Point  Up      00:45:46  
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Mid-Point  Up      00:45:46  
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Mid-Point  Down    -         
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, D - SHARP, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued route, r - rejected route
+
+I>* 6000:1::1/128 [115/50] via fe80::142e:79ff:feeb:cffc, eth-rt11, 00:01:38
+I>* 6000:1::2/128 [115/0] via fe80::142e:79ff:feeb:cffc, eth-rt11, 00:01:38
+I>* 6000:1::3/128 [115/1500] via fe80::142e:79ff:feeb:cffc, eth-rt11, 00:01:38
+I>* 6000:2::1/128 [115/50] via fe80::c88e:7fff:fe5f:a08d, eth-rt22, 00:01:38
+I>* 6000:2::2/128 [115/0] via fe80::8b2:9eff:fe98:f66a, eth-rt32, 00:01:38
+```
+
+#### Router RT22
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position   Status  Uptime    
+ ---------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Mid-Point  Up      00:45:47  
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Off-Path   -       -         
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Off-Path   -       -         
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Mid-Point  Up      00:45:47  
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Off-Path   -       -         
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Off-Path   -       -         
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, D - SHARP, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued route, r - rejected route
+
+I>* 6000:1::1/128 [115/50] via fe80::2cb5:edff:fe60:29b1, eth-rt21, 00:01:38
+I>* 6000:2::1/128 [115/50] via fe80::e8d9:63ff:fea3:177b, eth-rt23, 00:01:38
+```
+
+#### Router RT23
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position   Status  Uptime    
+ ---------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Mid-Point  Up      00:45:49  
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Mid-Point  Up      00:45:49  
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Mid-Point  Down    -         
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Mid-Point  Up      00:45:49  
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Mid-Point  Up      00:45:49  
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Mid-Point  Up      00:45:49  
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, D - SHARP, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued route, r - rejected route
+
+I>* 6000:1::1/128 [115/50] via fe80::d09f:1bff:fe31:e9c9, eth-rt22, 00:01:40
+I>* 6000:1::2/128 [115/0] via fe80::c0c3:b3ff:fe9f:b5d3, eth-rt33, 00:01:40
+I>* 6000:2::1/128 [115/50] via fe80::f40a:66ff:fefc:5c32, eth-rt14, 00:01:40
+I>* 6000:2::2/128 [115/0] via fe80::f40a:66ff:fefc:5c32, eth-rt14, 00:01:40
+I>* 6000:2::3/128 [115/1500] via fe80::f40a:66ff:fefc:5c32, eth-rt14, 00:01:40
+```
+
+#### Router RT31
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position  Status  Uptime  
+ ------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path  -       -       
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Off-Path  -       -       
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Off-Path  -       -       
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path  -       -       
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Off-Path  -       -       
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Off-Path  -       -       
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+```
+
+#### Router RT32
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position   Status  Uptime    
+ ---------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path   -       -         
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Mid-Point  Up      00:45:51  
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Off-Path   -       -         
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path   -       -         
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Mid-Point  Up      00:45:51  
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Off-Path   -       -         
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, D - SHARP, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued route, r - rejected route
+
+I>* 6000:1::2/128 [115/0] via 4000:113::21, eth-rt21, 00:01:42
+I>* 6000:2::2/128 [115/0] via 4000:121::41, eth-sw1, 00:01:42
+```
+
+#### Router RT33
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position   Status  Uptime    
+ ---------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path   -       -         
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Mid-Point  Up      00:45:52  
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Off-Path   -       -         
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path   -       -         
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Mid-Point  Up      00:45:52  
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Off-Path   -       -         
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, D - SHARP, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued route, r - rejected route
+
+I>* 6000:1::2/128 [115/0] via 4000:121::41, eth-sw1, 00:01:43
+I>* 6000:2::2/128 [115/0] via 4000:116::23, eth-rt23, 00:01:43
+```
+
+#### Router RT34
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position  Status  Uptime  
+ ------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path  -       -       
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Off-Path  -       -       
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Off-Path  -       -       
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path  -       -       
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Off-Path  -       -       
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Off-Path  -       -       
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+```
+
+#### Router RT41
+
+```
+# show isis ppr
+ Area  Level  ID                           Prefix        Metric  Position   Status  Uptime    
+ ---------------------------------------------------------------------------------------------
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path   -       -         
+ 1     L1     6000:1::2/128 (Native IPv6)  5000::11/128  0       Mid-Point  Up      00:45:55  
+ 1     L1     6000:1::3/128 (Native IPv6)  5000::11/128  1500    Off-Path   -       -         
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path   -       -         
+ 1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Mid-Point  Up      00:45:55  
+ 1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Off-Path   -       -         
+
+# show ipv6 route 6000::/16 longer-prefixes isis
+Codes: K - kernel route, C - connected, S - static, R - RIPng,
+       O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
+       v - VNC, V - VNC-Direct, A - Babel, D - SHARP, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued route, r - rejected route
+
+I>* 6000:1::2/128 [115/0] via fe80::b4b9:60ff:feee:3c73, eth-sw1, 00:01:46
+I>* 6000:2::2/128 [115/0] via fe80::bc2a:d9ff:fe65:97f2, eth-sw1, 00:01:46
+```
