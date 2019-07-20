@@ -817,7 +817,84 @@ frr:
     !
 ```
 
-### Verification
+### Verification - Control Plane
+
+#### LSP of RT11
+```
+# show isis database detail 0000.0000.0011
+Area 1:
+IS-IS Level-1 link-state database:
+LSP ID                  PduLen  SeqNumber   Chksum  Holdtime  ATT/P/OL
+debian.00-00             1233   0x00000009  0x7bd4     683    0/0/0
+  Protocols Supported: IPv4, IPv6
+  Area Address: 49.0000
+  MT Router Info: ipv4-unicast
+  MT Router Info: ipv6-unicast
+  Hostname: debian
+  MT Reachability: 0000.0000.0012.00 (Metric: 10) ipv6-unicast
+  MT Reachability: 0000.0000.0021.00 (Metric: 10) ipv6-unicast
+  MT IPv6 Reachability: 5000::11/128 (Metric: 10) ipv6-unicast
+  MT IPv6 Reachability: 4000:101::/64 (Metric: 10) ipv6-unicast
+  MT IPv6 Reachability: 4000:104::/64 (Metric: 10) ipv6-unicast
+  PPR: Fragment ID: 0, MT-ID: ipv4-unicast, Algorithm: SPF, F:0 D:0 A:0 U:1
+    PPR Prefix: 5000::11/128
+    ID: 6000:1::3/128 (Native IPv6)
+    PDE: 5000::14/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::23/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::99/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::21/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::11/128 (IPv6 Node Address), L:0 N:1 E:0
+    Metric: 1500
+  PPR: Fragment ID: 0, MT-ID: ipv4-unicast, Algorithm: SPF, F:0 D:0 A:0 U:1
+    PPR Prefix: 5000::14/128
+    ID: 6000:2::3/128 (Native IPv6)
+    PDE: 5000::11/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::21/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::99/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::23/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::14/128 (IPv6 Node Address), L:0 N:1 E:0
+    Metric: 1500
+  PPR: Fragment ID: 0, MT-ID: ipv4-unicast, Algorithm: SPF, F:0 D:0 A:0 U:1
+    PPR Prefix: 5000::11/128
+    ID: 6000:1::2/128 (Native IPv6)
+    PDE: 5000::14/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::23/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::33/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 4000:121::41 (IPv6 Interface Address), L:0 N:0 E:0
+    PDE: 5000::32/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 4000:113::21 (IPv6 Interface Address), L:0 N:0 E:0
+    PDE: 5000::11/128 (IPv6 Node Address), L:0 N:1 E:0
+    Metric: 0
+  PPR: Fragment ID: 0, MT-ID: ipv4-unicast, Algorithm: SPF, F:0 D:0 A:0 U:1
+    PPR Prefix: 5000::14/128
+    ID: 6000:2::2/128 (Native IPv6)
+    PDE: 5000::11/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::21/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::32/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 4000:121::41 (IPv6 Interface Address), L:0 N:0 E:0
+    PDE: 5000::33/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 4000:116::23 (IPv6 Interface Address), L:0 N:0 E:0
+    PDE: 5000::14/128 (IPv6 Node Address), L:0 N:1 E:0
+    Metric: 0
+  PPR: Fragment ID: 0, MT-ID: ipv4-unicast, Algorithm: SPF, F:0 D:0 A:0 U:1
+    PPR Prefix: 5000::11/128
+    ID: 6000:1::1/128 (Native IPv6)
+    PDE: 5000::14/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::23/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::22/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::21/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::11/128 (IPv6 Node Address), L:0 N:1 E:0
+    Metric: 50
+  PPR: Fragment ID: 0, MT-ID: ipv4-unicast, Algorithm: SPF, F:0 D:0 A:0 U:1
+    PPR Prefix: 5000::14/128
+    ID: 6000:2::1/128 (Native IPv6)
+    PDE: 5000::11/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::21/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::22/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::23/128 (IPv6 Node Address), L:0 N:0 E:0
+    PDE: 5000::14/128 (IPv6 Node Address), L:0 N:1 E:0
+    Metric: 50
+```
 
 #### Router RT11
 
@@ -1081,4 +1158,37 @@ Codes: K - kernel route, C - connected, S - static, R - RIPng,
 
 I>* 6000:1::2/128 [115/0] via fe80::b4b9:60ff:feee:3c73, eth-sw1, 00:01:46
 I>* 6000:2::2/128 [115/0] via fe80::bc2a:d9ff:fe65:97f2, eth-sw1, 00:01:46
+```
+
+### Verification - Forwarding Plane
+```
+root@rt11:~# traceroute 6000:2::1
+traceroute to 6000:2::1 (6000:2::1), 30 hops max, 80 byte packets
+ 1  4000:104::21 (4000:104::21)  0.612 ms  0.221 ms  0.241 ms
+ 2  4000:110::22 (4000:110::22)  0.257 ms  0.113 ms  0.105 ms
+ 3  4000:111::23 (4000:111::23)  0.257 ms  0.151 ms  0.098 ms
+ 4  6000:2::1 (6000:2::1)  0.346 ms  0.139 ms  0.100 ms
+root@rt11:~#
+root@rt11:~# traceroute 6000:2::2
+traceroute to 6000:2::2 (6000:2::2), 30 hops max, 80 byte packets
+ 1  4000:104::21 (4000:104::21)  4.383 ms  4.148 ms  0.044 ms
+ 2  4000:113::32 (4000:113::32)  0.272 ms  0.065 ms  0.064 ms
+ 3  4000:121::41 (4000:121::41)  0.263 ms  0.101 ms  0.086 ms
+ 4  4000:115::33 (4000:115::33)  0.351 ms 4000:119::33 (4000:119::33)  0.249 ms 4000:115::33 (4000:115::33)  0.153 ms
+ 5  4000:111::23 (4000:111::23)  0.232 ms  0.293 ms  0.131 ms
+ 6  6000:2::2 (6000:2::2)  0.184 ms  0.212 ms  0.140 ms
+root@rt11:~#
+root@rt11:~# traceroute 6000:2::3
+traceroute to 6000:2::3 (6000:2::3), 30 hops max, 80 byte packets
+ 1  4000:104::21 (4000:104::21)  1.537 ms !N  1.347 ms !N  1.075 ms !N
+```
+
+```
+root@host1:~# traceroute fd00:20:1::1 -s fd00:10:1::1                                                                                                                                                                                        
+traceroute to fd00:20:1::1 (fd00:20:1::1), 30 hops max, 80 byte packets
+ 1  fd00:10:1::100 (fd00:10:1::100)  0.354 ms  0.092 ms  0.031 ms
+ 2  fd00:10::11 (fd00:10::11)  0.125 ms  0.022 ms  0.026 ms
+ 3  * * *
+ 4  * * *
+ 5  fd00:20:1::1 (fd00:20:1::1)  0.235 ms  0.106 ms  0.091 ms
 ```
