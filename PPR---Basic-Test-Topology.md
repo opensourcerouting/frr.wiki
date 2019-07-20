@@ -14,6 +14,16 @@ The FRR PPR implementation for IS-IS is available here: https://github.com/opens
 <a name="topology"/>
 
 ### Topology
+
+In this topology we have an IS-IS network consisting of 12 routers. CE1 and CE2 are the consumer edges, connected to R11 and R14, respectively. Three hosts are connected to the CEs using only static routes.
+
+Router R11 advertises 6 PPR TLVs, which corresponds to three bi-directional GRE tunnels:
+* **6000:1::1 <-> 6000:2::1:** {R11 - R21 - R22 - R23 - R14} (IPv6 Node Addresses only)
+* **6000:1::2 <-> 6000:2::2:** {R11 - R21 - R32 - R41 - R33 - R23 - R14} (IPv6 Node and Interface addresses)
+* **6000:1::3 <-> 6000:2::3:** {R11 - R21 - R99 - R23 - R14} (misconfigured path)
+
+PBR rules are configured on R11 and R14 to route the traffic between Host 1 and Host 3 using the first PPR tunnel. Traffic between Host 2 and Host 3 uses the regular IS-IS shortest path.
+
 ```
 +-------+       +-------+                                                 +-------+
 |       |       |       |                                                 |       |
@@ -834,8 +844,7 @@ frr:
 
 ### Verification - Control Plane
 
-![s2](https://user-images.githubusercontent.com/931662/61582441-9551e500-ab01-11e9-8f6f-400ee3fba927.png)
-
+Verify that IS-IS has flooded the PPR TLVs correctly to all routers:
 ```
 # show isis database detail 0000.0000.0011
 Area 1:
@@ -911,6 +920,11 @@ debian.00-00             1233   0x00000009  0x7bd4     683    0/0/0
     PDE: 5000::14/128 (IPv6 Node Address), L:0 N:1 E:0
     Metric: 50
 ```
+
+The PPR TLVs can also be seen using a modified version of Wireshark as seen below:
+![s2](https://user-images.githubusercontent.com/931662/61582441-9551e500-ab01-11e9-8f6f-400ee3fba927.png)
+
+Using the `show isis ppr` command, verify that all routers installed the PPR-IDs for the paths they are part of. Example:
 
 ##### Router RT11
 
@@ -1179,6 +1193,8 @@ I>* 6000:2::2/128 [115/0] via fe80::bc2a:d9ff:fe65:97f2, eth-sw1, 00:01:46
 <a name="verification-fplane"/>
 
 ### Verification - Forwarding Plane
+
+On Router R11, use the `traceroute` tool to ensure that the PPR paths were installed correctly in the network:
 ```
 root@rt11:~# traceroute 6000:2::1
 traceroute to 6000:2::1 (6000:2::1), 30 hops max, 80 byte packets
@@ -1201,6 +1217,13 @@ traceroute to 6000:2::3 (6000:2::3), 30 hops max, 80 byte packets
  1  4000:104::21 (4000:104::21)  1.537 ms !N  1.347 ms !N  1.075 ms !N
 ```
 
+The failure on the third traceroute is expected since the 6000:2::3 PPR-ID is misconfigured.
+
+Now ping Host 3 from Host 1 and use iproute2/wireshark to verify that the ICMP packets are being tunneled using GRE and following the {R11 - R21 - R22 - R23 - R14} path. Here's a wireshark capture between R11 and R21:
+
+![s1](https://user-images.githubusercontent.com/931662/61582398-d4cc0180-ab00-11e9-83a8-d219f98010b9.png)
+
+Using `traceroute` it's also possible to see that the ICMP packets are being tunneled through the IS-IS network:
 ```
 root@host1:~# traceroute fd00:20:1::1 -s fd00:10:1::1                                                                                                                                                                                        
 traceroute to fd00:20:1::1 (fd00:20:1::1), 30 hops max, 80 byte packets
@@ -1210,5 +1233,3 @@ traceroute to fd00:20:1::1 (fd00:20:1::1), 30 hops max, 80 byte packets
  4  * * *
  5  fd00:20:1::1 (fd00:20:1::1)  0.235 ms  0.106 ms  0.091 ms
 ```
-
-![s1](https://user-images.githubusercontent.com/931662/61582398-d4cc0180-ab00-11e9-83a8-d219f98010b9.png)
