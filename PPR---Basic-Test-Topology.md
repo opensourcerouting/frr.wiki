@@ -1,3 +1,6 @@
+### Install
+
+The FRR PPR implementation for IS-IS is available here: https://github.com/opensourcerouting/frr/tree/isisd-ppr
 
 ### Topology
 ```
