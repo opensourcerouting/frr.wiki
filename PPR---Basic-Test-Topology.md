@@ -21,7 +21,7 @@ In this topology we have an IS-IS network consisting of 12 routers. CE1 and CE2 
 
 Router R11 advertises 6 PPR TLVs, which corresponds to three bi-directional GRE tunnels:
 * **6000:1::1 <-> 6000:2::1:** {R11 - R21 - R22 - R23 - R14} (IPv6 Node Addresses only)
-* **6000:1::2 <-> 6000:2::2:** {R11 - R21 - R32 - R41 - R33 - R23 - R14} (IPv6 Node and Interface addresses)
+* **6000:1::2 <-> 6000:2::2:** {R11 - R21 - R32 - R41 - R33 - R23 - R14} (IPv6 Node and Interface Addresses)
 * **6000:1::3 <-> 6000:2::3:** {R11 - R21 - R99 - R23 - R14} (misconfigured path)
 
 PBR rules are configured on R11 and R14 to route the traffic between Host 1 and Host 3 using the first PPR tunnel. Traffic between Host 2 and Host 3 uses the regular IS-IS shortest path.
@@ -88,7 +88,7 @@ PBR rules are configured on R11 and R14 to route the traffic between Host 1 and 
 
 ### Configuration
 
-PPR TLV processing needs to be enabled on all IS-IS routers using the `ppr on` command. The advertisements of all PPR TLVs is done by router R11:
+PPR TLV processing needs to be enabled on all IS-IS routers using the `ppr on` command. The advertisements of all PPR TLVs is done by router R11.
 
 <a name="configuration-cli"/>
 
@@ -1230,6 +1230,7 @@ debian.00-00             1233   0x00000009  0x7bd4     683    0/0/0
 ```
 
 The PPR TLVs can also be seen using a modified version of Wireshark as seen below:
+
 ![s2](https://user-images.githubusercontent.com/931662/61582441-9551e500-ab01-11e9-8f6f-400ee3fba927.png)
 
 Using the `show isis ppr` command, verify that all routers installed the PPR-IDs for the paths they are part of. Example:
@@ -1329,6 +1330,26 @@ I>* 6000:1::3/128 [115/1500] via fe80::58ea:78ff:fe00:92c1, eth-rt23, 00:01:36
  1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Mid-Point  Up      00:45:46  
  1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Mid-Point  Down    -         
 
+# show isis ppr id ipv6 6000:2::3/128 detail
+Area 1:
+  PPR-ID: 6000:2::3/128 (Native IPv6)
+    PPR-Prefix: 5000::14/128
+    PDEs:
+      5000::11/128 (IPv6 Node Address)
+      5000::21/128 (IPv6 Node Address) [LOCAL]
+      5000::99/128 (IPv6 Node Address) [NEXT]
+      5000::23/128 (IPv6 Node Address)
+      5000::14/128 (IPv6 Node Address)
+    Attributes:
+      Metric: 1500
+    Position: Mid-Point
+    Originator: 0000.0000.0011
+    Level: L1
+    Algorithm: 1
+    MT-ID: ipv4-unicast
+    Status: Down: PDE is unreachable
+    Last change: 00:00:37
+
 # show ipv6 route 6000::/16 longer-prefixes isis
 Codes: K - kernel route, C - connected, S - static, R - RIPng,
        O - OSPFv3, I - IS-IS, B - BGP, N - NHRP, T - Table,
@@ -1379,6 +1400,26 @@ I>* 6000:2::1/128 [115/50] via fe80::e8d9:63ff:fea3:177b, eth-rt23, 00:01:38
  1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Mid-Point  Up      00:45:49  
  1     L1     6000:2::2/128 (Native IPv6)  5000::14/128  0       Mid-Point  Up      00:45:49  
  1     L1     6000:2::3/128 (Native IPv6)  5000::14/128  1500    Mid-Point  Up      00:45:49  
+
+# show isis ppr id ipv6 6000:1::3/128 detail
+Area 1:
+  PPR-ID: 6000:1::3/128 (Native IPv6)
+    PPR-Prefix: 5000::11/128
+    PDEs:
+      5000::14/128 (IPv6 Node Address)
+      5000::23/128 (IPv6 Node Address) [LOCAL]
+      5000::99/128 (IPv6 Node Address) [NEXT]
+      5000::21/128 (IPv6 Node Address)
+      5000::11/128 (IPv6 Node Address)
+    Attributes:
+      Metric: 1500
+    Position: Mid-Point
+    Originator: 0000.0000.0011
+    Level: L1
+    Algorithm: 1
+    MT-ID: ipv4-unicast
+    Status: Down: PDE is unreachable
+    Last change: 00:02:50
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 Codes: K - kernel route, C - connected, S - static, R - RIPng,
@@ -1497,6 +1538,8 @@ Codes: K - kernel route, C - connected, S - static, R - RIPng,
 I>* 6000:1::2/128 [115/0] via fe80::b4b9:60ff:feee:3c73, eth-sw1, 00:01:46
 I>* 6000:2::2/128 [115/0] via fe80::bc2a:d9ff:fe65:97f2, eth-sw1, 00:01:46
 ```
+
+As it can be seen by the output of `show isis ppr id ipv6 ... detail`, routers R21 and R23 couldn't install the third PPR path because of an unreachable PDE (configuration error).
 
 <a name="verification-fplane"/>
 
