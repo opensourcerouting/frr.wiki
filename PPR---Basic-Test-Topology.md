@@ -26,6 +26,11 @@ Router R11 advertises 6 PPR TLVs, which corresponds to three bi-directional GRE 
 
 PBR rules are configured on R11 and R14 to route the traffic between Host 1 and Host 3 using the first PPR tunnel. Traffic between Host 2 and Host 3 uses the regular IS-IS shortest path.
 
+Additional information:
+* Addresses in the 4000::/16 range refer to interface addresses, where the last hextet corresponds to the node ID.
+* Addresses in the 5000::/16 range refer to loopback addresses, where the last hextet corresponds to the node ID.
+* Addresses in the 6000::/16 range refer to PPR-ID addresses.
+
 ```
 +-------+       +-------+                                                 +-------+
 |       |       |       |                                                 |       |
@@ -1152,7 +1157,7 @@ As an example, here's R11 configuration in the XML format:
 
 ### Verification - Control Plane
 
-Verify that IS-IS has flooded the PPR TLVs correctly to all routers:
+Verify that R11 has flooded the PPR TLVs correctly to all IS-IS routers:
 ```
 # show isis database detail 0000.0000.0011
 Area 1:
@@ -1570,7 +1575,7 @@ traceroute to 6000:2::3 (6000:2::3), 30 hops max, 80 byte packets
 
 The failure on the third traceroute is expected since the 6000:2::3 PPR-ID is misconfigured.
 
-Now ping Host 3 from Host 1 and use iproute2/wireshark to verify that the ICMP packets are being tunneled using GRE and following the {R11 - R21 - R22 - R23 - R14} path. Here's a wireshark capture between R11 and R21:
+Now ping Host 3 from Host 1 and use tcpdump or wireshark to verify that the ICMP packets are being tunneled using GRE and following the {R11 - R21 - R22 - R23 - R14} path. Here's a wireshark capture between R11 and R21:
 
 ![s1](https://user-images.githubusercontent.com/931662/61582398-d4cc0180-ab00-11e9-83a8-d219f98010b9.png)
 
