@@ -2,6 +2,8 @@
 * [Software](#software)
 * [Topology](#topology)
 * [Configuration](#configuration)
+  * [CLI](#configuration-cli)
+  * [YANG](#configuration-yang)
 * [Verification - Control Plane](#verification-cplane)
 * [Verification - Forwarding Plane](#verification-fplane)
 
@@ -85,6 +87,13 @@ PBR rules are configured on R11 and R14 to route the traffic between Host 1 and 
 <a name="configuration"/>
 
 ### Configuration
+
+PPR TLV processing needs to be enabled on all IS-IS routers using the `ppr on` command. The advertisements of all PPR TLVs is done by router R11:
+
+<a name="configuration-cli"/>
+
+#### CLI configuration
+
 ```yaml
 ---
 
@@ -838,6 +847,305 @@ frr:
     debug isis spf-events
     debug isis lsp-gen
     !
+```
+
+<a name="configuration-yang"/>
+
+#### YANG
+
+PPR can also be configured using NETCONF, RESTCONF and gRPC based on the following YANG models:
+* [frr-ppr.yang](https://github.com/opensourcerouting/frr/blob/isisd-ppr/yang/frr-ppr.yang)
+* [frr-isisd.yang](https://github.com/opensourcerouting/frr/blob/isisd-ppr/yang/frr-isisd.yang)
+
+As an example, here's R11 configuration in the XML format:
+```xml
+<lib xmlns="http://frrouting.org/yang/interface">
+  <interface>
+    <name>lo-ppr</name>
+    <vrf>default</vrf>
+  </interface>
+  <interface>
+    <name>lo</name>
+    <vrf>default</vrf>
+    <isis xmlns="http://frrouting.org/yang/isisd">
+      <area-tag>1</area-tag>
+      <ipv6-routing>true</ipv6-routing>
+    </isis>
+  </interface>
+  <interface>
+    <name>eth-ce1</name>
+    <vrf>default</vrf>
+  </interface>
+  <interface>
+    <name>eth-rt12</name>
+    <vrf>default</vrf>
+    <isis xmlns="http://frrouting.org/yang/isisd">
+      <area-tag>1</area-tag>
+      <ipv6-routing>true</ipv6-routing>
+      <hello>
+        <multiplier>
+          <level-1>3</level-1>
+          <level-2>3</level-2>
+        </multiplier>
+      </hello>
+      <network-type>point-to-point</network-type>
+    </isis>
+  </interface>
+  <interface>
+    <name>eth-rt21</name>
+    <vrf>default</vrf>
+    <isis xmlns="http://frrouting.org/yang/isisd">
+      <area-tag>1</area-tag>
+      <ipv6-routing>true</ipv6-routing>
+      <hello>
+        <multiplier>
+          <level-1>3</level-1>
+          <level-2>3</level-2>
+        </multiplier>
+      </hello>
+      <network-type>point-to-point</network-type>
+    </isis>
+  </interface>
+</lib>
+<ppr xmlns="http://frrouting.org/yang/ppr">
+  <group>
+    <name>VOIP</name>
+    <ipv6>
+      <ppr-id>6000:1::1/128</ppr-id>
+      <ppr-prefix>5000::11/128</ppr-prefix>
+      <ppr-pde>
+        <pde-id>5000::14/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>    
+      </ppr-pde>                        
+      <ppr-pde>                      
+        <pde-id>5000::23/128</pde-id>       
+        <pde-id-type>ipv6-node</pde-id-type>  
+        <pde-type>topological</pde-type>
+      </ppr-pde>          
+      <ppr-pde>                                           
+        <pde-id>5000::22/128</pde-id>       
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>                    
+      <ppr-pde>                            
+        <pde-id>5000::21/128</pde-id>       
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>    
+      </ppr-pde>                        
+      <ppr-pde>                         
+        <pde-id>5000::11/128</pde-id>            
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>    
+      </ppr-pde>                        
+      <attributes>                   
+        <ppr-metric>50</ppr-metric>         
+      </attributes>                     
+    </ipv6>
+    <ipv6>                                  
+      <ppr-id>6000:2::1/128</ppr-id>
+      <ppr-prefix>5000::14/128</ppr-prefix>
+      <ppr-pde>
+        <pde-id>5000::11/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::21/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::22/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::23/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::14/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <attributes>
+        <ppr-metric>50</ppr-metric>
+      </attributes>
+    </ipv6>
+  </group>
+  <group>
+    <name>INTERFACE_PDES</name>
+    <ipv6>
+      <ppr-id>6000:1::2/128</ppr-id>
+      <ppr-prefix>5000::11/128</ppr-prefix>
+      <ppr-pde>
+        <pde-id>5000::14/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::23/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::33/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>4000:121::41/64</pde-id>
+        <pde-id-type>ipv6-interface</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::32/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>4000:113::21/64</pde-id>
+        <pde-id-type>ipv6-interface</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::11/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+    </ipv6>
+    <ipv6>
+      <ppr-id>6000:2::2/128</ppr-id>
+      <ppr-prefix>5000::14/128</ppr-prefix>
+      <ppr-pde>
+        <pde-id>5000::11/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::21/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::32/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>4000:121::41/64</pde-id>
+        <pde-id-type>ipv6-interface</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::33/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>4000:116::23/64</pde-id>
+        <pde-id-type>ipv6-interface</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::14/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+    </ipv6>
+  </group>
+  <group>
+    <name>BROKEN</name>
+    <ipv6>
+      <ppr-id>6000:1::3/128</ppr-id>
+      <ppr-prefix>5000::11/128</ppr-prefix>
+      <ppr-pde>
+        <pde-id>5000::14/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::23/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::99/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::21/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::11/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <attributes>
+        <ppr-metric>1500</ppr-metric>
+      </attributes>
+    </ipv6>
+    <ipv6>
+      <ppr-id>6000:2::3/128</ppr-id>
+      <ppr-prefix>5000::14/128</ppr-prefix>
+      <ppr-pde>
+        <pde-id>5000::11/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::21/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::99/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::23/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <ppr-pde>
+        <pde-id>5000::14/128</pde-id>
+        <pde-id-type>ipv6-node</pde-id-type>
+        <pde-type>topological</pde-type>
+      </ppr-pde>
+      <attributes>
+        <ppr-metric>1500</ppr-metric>
+      </attributes>
+    </ipv6>
+  </group>
+</ppr>
+<isis xmlns="http://frrouting.org/yang/isisd">
+  <instance>
+    <area-tag>1</area-tag>
+    <area-address>49.0000.0000.0000.0011.00</area-address>
+    <multi-topology>
+      <ipv6-unicast>
+      </ipv6-unicast>
+    </multi-topology>
+    <ppr>
+      <enable>true</enable>
+      <ppr-advertise>
+        <name>VOIP</name>
+      </ppr-advertise>
+      <ppr-advertise>
+        <name>INTERFACE_PDES</name>
+      </ppr-advertise>
+      <ppr-advertise>
+        <name>BROKEN</name>
+      </ppr-advertise>
+    </ppr>
+  </instance>
+</isis>
 ```
 
 <a name="verification-cplane"/>
