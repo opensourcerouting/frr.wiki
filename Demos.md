@@ -1,7 +1,7 @@
 ## Transactional CLI
 
 This short demo shows some of the capabilities of the new transactional CLI:
-[![asciicast](https://asciinema.org/a/jfV2Ud6GcDZPwekmgpchirIYQ.png)](https://asciinema.org/a/jfV2Ud6GcDZPwekmgpchirIYQ)
+[![asciicast](https://asciinema.org/a/jL0BS5HfP2kS6N1HfgsZvfZk1.png)](https://asciinema.org/a/jL0BS5HfP2kS6N1HfgsZvfZk1)
 
 
 
@@ -12,4 +12,4 @@ This is a very simple demo of _ripd_ being configured by a python script. The sc
 
 * Script used in the demo: https://gist.github.com/rwestphal/defa9bd1ccf216ab082d4711ae402f95
 
-[![asciicast](https://asciinema.org/a/xKuOWbyGVtiD239dksyRvgTAD.png)](https://asciinema.org/a/xKuOWbyGVtiD239dksyRvgTAD)
+[![asciicast](https://asciinema.org/a/VfMElNxsjLcdvV7484E6ChxWv.png)](https://asciinema.org/a/VfMElNxsjLcdvV7484E6ChxWv)
