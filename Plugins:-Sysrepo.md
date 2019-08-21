@@ -81,7 +81,7 @@ Example:
 
 > NOTE: the ncclient library needs to be installed first: `apt install -y python3-ncclient`
 
-The _sysrepocfg_ can also be used to show/edit the FRR configuration. Example:
+The _sysrepocfg_ tool can also be used to show/edit the FRR configuration. Example:
 ```
 # sysrepocfg --format=json --import=frr-isisd.json --datastore=running frr-isisd
 # sysrepocfg --format=json --export --datastore=running frr-isisd
