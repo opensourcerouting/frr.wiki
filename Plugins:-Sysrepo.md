@@ -44,6 +44,7 @@ $ mkdir build; cd build
 $ cmake .. && make
 # make install
 ```
+**Note:** If `make install` fails as it can't find `libsysrepo.so.0.7`, then run `ldconfig` and try again as it might not have updated the lib search path
 
 #### FRR
 
