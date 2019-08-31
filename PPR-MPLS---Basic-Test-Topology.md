@@ -21,8 +21,8 @@ In this topology we have an IS-IS network consisting of 12 routers. CE1 and CE2 
 
 Router R11 advertises 6 PPR TLVs:
 * **IPv6 prefixes 6000:1::1/128 and 6000:2::1/128:** {R11 - R21 - R22 - R23 - R14} (IPv6 Node Addresses).
-* **MPLS labels 500 and 501:** {R11 - R21 - R22 - R23 - R14} (SR Prefix-SIDs).
-* **MPLS labels 502 and 503:** {R11 - R21 - R31 - R32 - R41 - R33 - R34 - R23 - R14} (SR Prefix-SIDs)
+* **MPLS SR Prefix-SIDs 500 and 501:** {R11 - R21 - R22 - R23 - R14} (SR Prefix-SIDs).
+* **MPLS SR Prefix-SIDs 502 and 503:** {R11 - R21 - R31 - R32 - R41 - R33 - R34 - R23 - R14} (SR Prefix-SIDs)
 
 PBR rules are configured on R11 and R14 to route the traffic between Host 1 and Host 3 using the first PPR tunnel, whereas all other traffic between CE1 and CE2 uses the second PPR tunnel.
 
@@ -685,6 +685,7 @@ routers:
          is-type level-1
          topology ipv6-unicast
          segment-routing on
+         segment-routing global-block 20000 27999
          segment-routing prefix 5000::23/128 index 23 no-php-flag
          ppr on
         !
@@ -959,6 +960,8 @@ frr:
     !
 ```
 
+> NOTE: it's of fundamental importance to enable MPLS processing on the loopback interfaces, otherwise the tail-end routers of the PPR-MPLS tunnels will drop the labeled packets they receive.
+
 <a name="configuration-yang"/>
 
 #### YANG
@@ -1085,8 +1088,8 @@ As an example, here's R11 configuration in the XML format:
       </attributes>
     </ipv6>
   </group>
-  <group>                                                                                                                                                                                                                                     
-    <name>PPR_MPLS_1</name>                                                                                                                                                                                                                   
+  <group>
+    <name>PPR_MPLS_1</name>
     <mpls>
       <ppr-id>500</ppr-id>
       <ppr-prefix>5000::11/128</ppr-prefix>
@@ -1381,38 +1384,38 @@ Using the `show isis ppr` command, verify that all routers installed the PPR-IDs
 # show isis ppr
  Area  Level  ID                           Prefix        Metric  Position  Status  Uptime    
  --------------------------------------------------------------------------------------------
- 1     L1     500 (MPLS)                   5000::11/128  0       Tail-End  Up      00:00:18  
- 1     L1     501 (MPLS)                   5000::14/128  0       Head-End  Up      00:00:18  
- 1     L1     502 (MPLS)                   5000::11/128  0       Tail-End  Up      00:00:18  
- 1     L1     503 (MPLS)                   5000::14/128  0       Head-End  Up      00:00:18  
+ 1     L1     500 (MPLS)                   5000::11/128  0       Tail-End  Up      00:00:42  
+ 1     L1     501 (MPLS)                   5000::14/128  0       Head-End  Up      00:00:41  
+ 1     L1     502 (MPLS)                   5000::11/128  0       Tail-End  Up      00:00:42  
+ 1     L1     503 (MPLS)                   5000::14/128  0       Head-End  Up      00:00:41  
  1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Tail-End  -       -         
- 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Head-End  Up      00:00:18  
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Head-End  Up      00:00:41  
 
 # show mpls table
  Inbound Label  Type         Nexthop                    Outbound Label  
  -----------------------------------------------------------------------
- 16             SR (IS-IS)   fe80::ecd7:ebff:fe8a:5128  implicit-null   
- 17             SR (IS-IS)   fe80::c878:5bff:feff:e5b3  implicit-null   
+ 16             SR (IS-IS)   fe80::2065:5ff:fe72:d6c5   implicit-null   
+ 17             SR (IS-IS)   fe80::345f:dfff:fea4:913d  implicit-null   
  16011          SR (IS-IS)   lo                         -               
- 16012          SR (IS-IS)   fe80::ecd7:ebff:fe8a:5128  16012           
- 16013          SR (IS-IS)   fe80::ecd7:ebff:fe8a:5128  16013           
- 16014          SR (IS-IS)   fe80::ecd7:ebff:fe8a:5128  16014           
- 16021          SR (IS-IS)   fe80::c878:5bff:feff:e5b3  16021           
- 16022          SR (IS-IS)   fe80::c878:5bff:feff:e5b3  16022           
- 16022          SR (IS-IS)   fe80::ecd7:ebff:fe8a:5128  16022           
- 16023          SR (IS-IS)   fe80::c878:5bff:feff:e5b3  16023           
- 16023          SR (IS-IS)   fe80::ecd7:ebff:fe8a:5128  16023           
- 16031          SR (IS-IS)   fe80::c878:5bff:feff:e5b3  16031           
- 16032          SR (IS-IS)   fe80::c878:5bff:feff:e5b3  16032           
- 16033          SR (IS-IS)   fe80::c878:5bff:feff:e5b3  16033           
- 16033          SR (IS-IS)   fe80::ecd7:ebff:fe8a:5128  16033           
- 16034          SR (IS-IS)   fe80::c878:5bff:feff:e5b3  16034           
- 16034          SR (IS-IS)   fe80::ecd7:ebff:fe8a:5128  16034           
- 16041          SR (IS-IS)   fe80::c878:5bff:feff:e5b3  16041           
+ 16012          SR (IS-IS)   fe80::2065:5ff:fe72:d6c5   16012           
+ 16013          SR (IS-IS)   fe80::2065:5ff:fe72:d6c5   16013           
+ 16014          SR (IS-IS)   fe80::2065:5ff:fe72:d6c5   16014           
+ 16021          SR (IS-IS)   fe80::345f:dfff:fea4:913d  16021           
+ 16022          SR (IS-IS)   fe80::345f:dfff:fea4:913d  16022           
+ 16022          SR (IS-IS)   fe80::2065:5ff:fe72:d6c5   16022           
+ 16023          SR (IS-IS)   fe80::345f:dfff:fea4:913d  16023           
+ 16023          SR (IS-IS)   fe80::2065:5ff:fe72:d6c5   16023           
+ 16031          SR (IS-IS)   fe80::345f:dfff:fea4:913d  16031           
+ 16032          SR (IS-IS)   fe80::345f:dfff:fea4:913d  16032           
+ 16033          SR (IS-IS)   fe80::345f:dfff:fea4:913d  16033           
+ 16033          SR (IS-IS)   fe80::2065:5ff:fe72:d6c5   16033           
+ 16034          SR (IS-IS)   fe80::345f:dfff:fea4:913d  16034           
+ 16034          SR (IS-IS)   fe80::2065:5ff:fe72:d6c5   16034           
+ 16041          SR (IS-IS)   fe80::345f:dfff:fea4:913d  16041           
  16500          PPR (IS-IS)  lo                         -               
- 16501          PPR (IS-IS)  fe80::c878:5bff:feff:e5b3  16501           
+ 16501          PPR (IS-IS)  fe80::345f:dfff:fea4:913d  16501           
  16502          PPR (IS-IS)  lo                         -               
- 16503          PPR (IS-IS)  fe80::c878:5bff:feff:e5b3  16503           
+ 16503          PPR (IS-IS)  fe80::345f:dfff:fea4:913d  16503           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 Codes: K - kernel route, C - connected, S - static, R - RIPng,
@@ -1421,7 +1424,7 @@ Codes: K - kernel route, C - connected, S - static, R - RIPng,
        f - OpenFabric,
        > - selected route, * - FIB route, q - queued route, r - rejected route
 
-I>* 6000:2::1/128 [115/50] via fe80::c878:5bff:feff:e5b3, eth-rt21, 00:00:19
+I>* 6000:2::1/128 [115/50] via fe80::345f:dfff:fea4:913d, eth-rt21, 00:00:41
 ```
 
 #### Router RT12
@@ -1440,26 +1443,26 @@ I>* 6000:2::1/128 [115/50] via fe80::c878:5bff:feff:e5b3, eth-rt21, 00:00:19
 # show mpls table
  Inbound Label  Type        Nexthop                    Outbound Label  
  ----------------------------------------------------------------------
- 16             SR (IS-IS)  fe80::209d:d5ff:fe7c:6101  implicit-null   
- 17             SR (IS-IS)  fe80::af:86ff:fed8:5bf1    implicit-null   
- 18             SR (IS-IS)  fe80::4c2c:d7ff:feed:95a5  implicit-null   
- 19             SR (IS-IS)  fe80::1cef:72ff:fe73:6c09  implicit-null   
- 16011          SR (IS-IS)  fe80::209d:d5ff:fe7c:6101  16011           
+ 16             SR (IS-IS)  fe80::60ad:96ff:fe3f:9989  implicit-null   
+ 17             SR (IS-IS)  fe80::9cd2:25ff:febc:84c4  implicit-null   
+ 18             SR (IS-IS)  fe80::941c:12ff:fe55:8a12  implicit-null   
+ 19             SR (IS-IS)  fe80::78a7:59ff:fedc:48b8  implicit-null   
+ 16011          SR (IS-IS)  fe80::60ad:96ff:fe3f:9989  16011           
  16012          SR (IS-IS)  lo                         -               
- 16013          SR (IS-IS)  fe80::1cef:72ff:fe73:6c09  16013           
- 16014          SR (IS-IS)  fe80::1cef:72ff:fe73:6c09  16014           
- 16021          SR (IS-IS)  fe80::4c2c:d7ff:feed:95a5  16021           
- 16022          SR (IS-IS)  fe80::af:86ff:fed8:5bf1    16022           
- 16023          SR (IS-IS)  fe80::af:86ff:fed8:5bf1    16023           
- 16023          SR (IS-IS)  fe80::1cef:72ff:fe73:6c09  16023           
- 16031          SR (IS-IS)  fe80::4c2c:d7ff:feed:95a5  16031           
- 16032          SR (IS-IS)  fe80::af:86ff:fed8:5bf1    16032           
- 16032          SR (IS-IS)  fe80::4c2c:d7ff:feed:95a5  16032           
- 16033          SR (IS-IS)  fe80::af:86ff:fed8:5bf1    16033           
- 16034          SR (IS-IS)  fe80::af:86ff:fed8:5bf1    16034           
- 16034          SR (IS-IS)  fe80::1cef:72ff:fe73:6c09  16034           
- 16041          SR (IS-IS)  fe80::af:86ff:fed8:5bf1    16041           
- 16041          SR (IS-IS)  fe80::4c2c:d7ff:feed:95a5  16041           
+ 16013          SR (IS-IS)  fe80::9cd2:25ff:febc:84c4  16013           
+ 16014          SR (IS-IS)  fe80::9cd2:25ff:febc:84c4  16014           
+ 16021          SR (IS-IS)  fe80::941c:12ff:fe55:8a12  16021           
+ 16022          SR (IS-IS)  fe80::78a7:59ff:fedc:48b8  16022           
+ 16023          SR (IS-IS)  fe80::78a7:59ff:fedc:48b8  16023           
+ 16023          SR (IS-IS)  fe80::9cd2:25ff:febc:84c4  16023           
+ 16031          SR (IS-IS)  fe80::941c:12ff:fe55:8a12  16031           
+ 16032          SR (IS-IS)  fe80::78a7:59ff:fedc:48b8  16032           
+ 16032          SR (IS-IS)  fe80::941c:12ff:fe55:8a12  16032           
+ 16033          SR (IS-IS)  fe80::78a7:59ff:fedc:48b8  16033           
+ 16034          SR (IS-IS)  fe80::78a7:59ff:fedc:48b8  16034           
+ 16034          SR (IS-IS)  fe80::9cd2:25ff:febc:84c4  16034           
+ 16041          SR (IS-IS)  fe80::78a7:59ff:fedc:48b8  16041           
+ 16041          SR (IS-IS)  fe80::941c:12ff:fe55:8a12  16041           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
@@ -1480,26 +1483,26 @@ I>* 6000:2::1/128 [115/50] via fe80::c878:5bff:feff:e5b3, eth-rt21, 00:00:19
 # show mpls table
  Inbound Label  Type        Nexthop                    Outbound Label  
  ----------------------------------------------------------------------
- 16             SR (IS-IS)  fe80::e82d:25ff:fe87:3025  implicit-null   
- 17             SR (IS-IS)  fe80::2c4a:79ff:fe48:718d  implicit-null   
- 18             SR (IS-IS)  fe80::3ce2:87ff:fe73:8a62  implicit-null   
- 19             SR (IS-IS)  fe80::589e:99ff:feb0:a121  implicit-null   
- 16011          SR (IS-IS)  fe80::3ce2:87ff:fe73:8a62  16011           
- 16012          SR (IS-IS)  fe80::3ce2:87ff:fe73:8a62  16012           
+ 16             SR (IS-IS)  fe80::1c70:63ff:fe40:3a35  implicit-null   
+ 17             SR (IS-IS)  fe80::20:56ff:feff:b218    implicit-null   
+ 18             SR (IS-IS)  fe80::44c5:3fff:fe1e:f34a  implicit-null   
+ 19             SR (IS-IS)  fe80::387d:34ff:fe02:87c3  implicit-null   
+ 16011          SR (IS-IS)  fe80::20:56ff:feff:b218    16011           
+ 16012          SR (IS-IS)  fe80::20:56ff:feff:b218    16012           
  16013          SR (IS-IS)  lo                         -               
- 16014          SR (IS-IS)  fe80::2c4a:79ff:fe48:718d  16014           
- 16021          SR (IS-IS)  fe80::589e:99ff:feb0:a121  16021           
- 16021          SR (IS-IS)  fe80::3ce2:87ff:fe73:8a62  16021           
- 16022          SR (IS-IS)  fe80::589e:99ff:feb0:a121  16022           
- 16023          SR (IS-IS)  fe80::e82d:25ff:fe87:3025  16023           
- 16031          SR (IS-IS)  fe80::589e:99ff:feb0:a121  16031           
- 16031          SR (IS-IS)  fe80::3ce2:87ff:fe73:8a62  16031           
- 16032          SR (IS-IS)  fe80::589e:99ff:feb0:a121  16032           
- 16033          SR (IS-IS)  fe80::e82d:25ff:fe87:3025  16033           
- 16033          SR (IS-IS)  fe80::589e:99ff:feb0:a121  16033           
- 16034          SR (IS-IS)  fe80::e82d:25ff:fe87:3025  16034           
- 16041          SR (IS-IS)  fe80::e82d:25ff:fe87:3025  16041           
- 16041          SR (IS-IS)  fe80::589e:99ff:feb0:a121  16041           
+ 16014          SR (IS-IS)  fe80::1c70:63ff:fe40:3a35  16014           
+ 16021          SR (IS-IS)  fe80::387d:34ff:fe02:87c3  16021           
+ 16021          SR (IS-IS)  fe80::20:56ff:feff:b218    16021           
+ 16022          SR (IS-IS)  fe80::387d:34ff:fe02:87c3  16022           
+ 16023          SR (IS-IS)  fe80::44c5:3fff:fe1e:f34a  20023           
+ 16031          SR (IS-IS)  fe80::387d:34ff:fe02:87c3  16031           
+ 16031          SR (IS-IS)  fe80::20:56ff:feff:b218    16031           
+ 16032          SR (IS-IS)  fe80::387d:34ff:fe02:87c3  16032           
+ 16033          SR (IS-IS)  fe80::44c5:3fff:fe1e:f34a  20033           
+ 16033          SR (IS-IS)  fe80::387d:34ff:fe02:87c3  16033           
+ 16034          SR (IS-IS)  fe80::44c5:3fff:fe1e:f34a  20034           
+ 16041          SR (IS-IS)  fe80::44c5:3fff:fe1e:f34a  20041           
+ 16041          SR (IS-IS)  fe80::387d:34ff:fe02:87c3  16041           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
@@ -1510,37 +1513,37 @@ I>* 6000:2::1/128 [115/50] via fe80::c878:5bff:feff:e5b3, eth-rt21, 00:00:19
 # show isis ppr
  Area  Level  ID                           Prefix        Metric  Position  Status  Uptime    
  --------------------------------------------------------------------------------------------
- 1     L1     500 (MPLS)                   5000::11/128  0       Head-End  Up      00:00:24  
- 1     L1     501 (MPLS)                   5000::14/128  0       Tail-End  Up      00:00:24  
- 1     L1     502 (MPLS)                   5000::11/128  0       Head-End  Up      00:00:24  
- 1     L1     503 (MPLS)                   5000::14/128  0       Tail-End  Up      00:00:24  
- 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Head-End  Up      00:00:24  
+ 1     L1     500 (MPLS)                   5000::11/128  0       Head-End  Up      00:00:46  
+ 1     L1     501 (MPLS)                   5000::14/128  0       Tail-End  Up      00:00:47  
+ 1     L1     502 (MPLS)                   5000::11/128  0       Head-End  Up      00:00:46  
+ 1     L1     503 (MPLS)                   5000::14/128  0       Tail-End  Up      00:00:47  
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Head-End  Up      00:00:46  
  1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Tail-End  -       -         
 
 # show mpls table
  Inbound Label  Type         Nexthop                    Outbound Label  
  -----------------------------------------------------------------------
- 16             SR (IS-IS)   fe80::2418:22ff:fecb:e5d1  implicit-null   
- 17             SR (IS-IS)   fe80::48df:97ff:fef0:61a2  implicit-null   
- 16011          SR (IS-IS)   fe80::2418:22ff:fecb:e5d1  16011           
- 16012          SR (IS-IS)   fe80::2418:22ff:fecb:e5d1  16012           
- 16013          SR (IS-IS)   fe80::2418:22ff:fecb:e5d1  16013           
+ 16             SR (IS-IS)   fe80::bcb5:99ff:fed7:22ad  implicit-null   
+ 17             SR (IS-IS)   fe80::4c7b:a1ff:fe66:6ca7  implicit-null   
+ 16011          SR (IS-IS)   fe80::bcb5:99ff:fed7:22ad  16011           
+ 16012          SR (IS-IS)   fe80::bcb5:99ff:fed7:22ad  16012           
+ 16013          SR (IS-IS)   fe80::bcb5:99ff:fed7:22ad  16013           
  16014          SR (IS-IS)   lo                         -               
- 16021          SR (IS-IS)   fe80::48df:97ff:fef0:61a2  16021           
- 16021          SR (IS-IS)   fe80::2418:22ff:fecb:e5d1  16021           
- 16022          SR (IS-IS)   fe80::48df:97ff:fef0:61a2  16022           
- 16022          SR (IS-IS)   fe80::2418:22ff:fecb:e5d1  16022           
- 16023          SR (IS-IS)   fe80::48df:97ff:fef0:61a2  16023           
- 16031          SR (IS-IS)   fe80::48df:97ff:fef0:61a2  16031           
- 16031          SR (IS-IS)   fe80::2418:22ff:fecb:e5d1  16031           
- 16032          SR (IS-IS)   fe80::48df:97ff:fef0:61a2  16032           
- 16032          SR (IS-IS)   fe80::2418:22ff:fecb:e5d1  16032           
- 16033          SR (IS-IS)   fe80::48df:97ff:fef0:61a2  16033           
- 16034          SR (IS-IS)   fe80::48df:97ff:fef0:61a2  16034           
- 16041          SR (IS-IS)   fe80::48df:97ff:fef0:61a2  16041           
- 16500          PPR (IS-IS)  fe80::48df:97ff:fef0:61a2  16500           
+ 16021          SR (IS-IS)   fe80::4c7b:a1ff:fe66:6ca7  20021           
+ 16021          SR (IS-IS)   fe80::bcb5:99ff:fed7:22ad  16021           
+ 16022          SR (IS-IS)   fe80::4c7b:a1ff:fe66:6ca7  20022           
+ 16022          SR (IS-IS)   fe80::bcb5:99ff:fed7:22ad  16022           
+ 16023          SR (IS-IS)   fe80::4c7b:a1ff:fe66:6ca7  20023           
+ 16031          SR (IS-IS)   fe80::4c7b:a1ff:fe66:6ca7  20031           
+ 16031          SR (IS-IS)   fe80::bcb5:99ff:fed7:22ad  16031           
+ 16032          SR (IS-IS)   fe80::4c7b:a1ff:fe66:6ca7  20032           
+ 16032          SR (IS-IS)   fe80::bcb5:99ff:fed7:22ad  16032           
+ 16033          SR (IS-IS)   fe80::4c7b:a1ff:fe66:6ca7  20033           
+ 16034          SR (IS-IS)   fe80::4c7b:a1ff:fe66:6ca7  20034           
+ 16041          SR (IS-IS)   fe80::4c7b:a1ff:fe66:6ca7  20041           
+ 16500          PPR (IS-IS)  fe80::4c7b:a1ff:fe66:6ca7  20500           
  16501          PPR (IS-IS)  lo                         -               
- 16502          PPR (IS-IS)  fe80::48df:97ff:fef0:61a2  16502           
+ 16502          PPR (IS-IS)  fe80::4c7b:a1ff:fe66:6ca7  20502           
  16503          PPR (IS-IS)  lo                         -               
 
 # show ipv6 route 6000::/16 longer-prefixes isis
@@ -1550,7 +1553,7 @@ Codes: K - kernel route, C - connected, S - static, R - RIPng,
        f - OpenFabric,
        > - selected route, * - FIB route, q - queued route, r - rejected route
 
-I>* 6000:1::1/128 [115/50] via fe80::48df:97ff:fef0:61a2, eth-rt23, 00:00:24
+I>* 6000:1::1/128 [115/50] via fe80::4c7b:a1ff:fe66:6ca7, eth-rt23, 00:00:02
 ```
 
 #### Router RT21
@@ -1559,41 +1562,41 @@ I>* 6000:1::1/128 [115/50] via fe80::48df:97ff:fef0:61a2, eth-rt23, 00:00:24
 # show isis ppr
  Area  Level  ID                           Prefix        Metric  Position   Status  Uptime    
  ---------------------------------------------------------------------------------------------
- 1     L1     500 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:26  
- 1     L1     501 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:26  
- 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:26  
- 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:26  
- 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Mid-Point  Up      00:00:26  
- 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Mid-Point  Up      00:00:26  
+ 1     L1     500 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:49  
+ 1     L1     501 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:48  
+ 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:49  
+ 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:48  
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Mid-Point  Up      00:00:49  
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Mid-Point  Up      00:00:48  
 
 # show mpls table
  Inbound Label  Type         Nexthop                    Outbound Label  
  -----------------------------------------------------------------------
- 16             SR (IS-IS)   fe80::a840:3aff:fed6:22f3  implicit-null   
- 17             SR (IS-IS)   fe80::e4ba:e0ff:fe96:1a60  implicit-null   
- 18             SR (IS-IS)   fe80::406c:96ff:fe4d:33bb  implicit-null   
- 19             SR (IS-IS)   fe80::9866:52ff:fe27:e8d6  implicit-null   
- 20             SR (IS-IS)   fe80::a447:f4ff:fedc:e862  implicit-null   
- 16011          SR (IS-IS)   fe80::a840:3aff:fed6:22f3  16011           
- 16012          SR (IS-IS)   fe80::e4ba:e0ff:fe96:1a60  16012           
- 16013          SR (IS-IS)   fe80::406c:96ff:fe4d:33bb  16013           
- 16013          SR (IS-IS)   fe80::e4ba:e0ff:fe96:1a60  16013           
- 16014          SR (IS-IS)   fe80::406c:96ff:fe4d:33bb  16014           
- 16014          SR (IS-IS)   fe80::e4ba:e0ff:fe96:1a60  16014           
+ 16             SR (IS-IS)   fe80::b886:2cff:fe84:a76f  implicit-null   
+ 17             SR (IS-IS)   fe80::bc7e:bbff:fe7f:ecb0  implicit-null   
+ 18             SR (IS-IS)   fe80::e877:a2ff:feb7:4438  implicit-null   
+ 19             SR (IS-IS)   fe80::a0c2:82ff:fe39:204c  implicit-null   
+ 20             SR (IS-IS)   fe80::ac6a:8aff:fe14:4f36  implicit-null   
+ 16011          SR (IS-IS)   fe80::e877:a2ff:feb7:4438  16011           
+ 16012          SR (IS-IS)   fe80::a0c2:82ff:fe39:204c  16012           
+ 16013          SR (IS-IS)   fe80::ac6a:8aff:fe14:4f36  16013           
+ 16013          SR (IS-IS)   fe80::a0c2:82ff:fe39:204c  16013           
+ 16014          SR (IS-IS)   fe80::ac6a:8aff:fe14:4f36  16014           
+ 16014          SR (IS-IS)   fe80::a0c2:82ff:fe39:204c  16014           
  16021          SR (IS-IS)   lo                         -               
- 16022          SR (IS-IS)   fe80::406c:96ff:fe4d:33bb  16022           
- 16023          SR (IS-IS)   fe80::406c:96ff:fe4d:33bb  16023           
- 16031          SR (IS-IS)   fe80::9866:52ff:fe27:e8d6  16031           
- 16032          SR (IS-IS)   fe80::a447:f4ff:fedc:e862  16032           
- 16033          SR (IS-IS)   fe80::a447:f4ff:fedc:e862  16033           
- 16033          SR (IS-IS)   fe80::406c:96ff:fe4d:33bb  16033           
- 16034          SR (IS-IS)   fe80::a447:f4ff:fedc:e862  16034           
- 16034          SR (IS-IS)   fe80::406c:96ff:fe4d:33bb  16034           
- 16041          SR (IS-IS)   fe80::a447:f4ff:fedc:e862  16041           
- 16500          PPR (IS-IS)  fe80::a840:3aff:fed6:22f3  16500           
- 16501          PPR (IS-IS)  fe80::406c:96ff:fe4d:33bb  16501           
- 16502          PPR (IS-IS)  fe80::a840:3aff:fed6:22f3  16502           
- 16503          PPR (IS-IS)  fe80::9866:52ff:fe27:e8d6  16503           
+ 16022          SR (IS-IS)   fe80::ac6a:8aff:fe14:4f36  16022           
+ 16023          SR (IS-IS)   fe80::ac6a:8aff:fe14:4f36  16023           
+ 16031          SR (IS-IS)   fe80::bc7e:bbff:fe7f:ecb0  16031           
+ 16032          SR (IS-IS)   fe80::b886:2cff:fe84:a76f  16032           
+ 16033          SR (IS-IS)   fe80::b886:2cff:fe84:a76f  16033           
+ 16033          SR (IS-IS)   fe80::ac6a:8aff:fe14:4f36  16033           
+ 16034          SR (IS-IS)   fe80::b886:2cff:fe84:a76f  16034           
+ 16034          SR (IS-IS)   fe80::ac6a:8aff:fe14:4f36  16034           
+ 16041          SR (IS-IS)   fe80::b886:2cff:fe84:a76f  16041           
+ 16500          PPR (IS-IS)  fe80::e877:a2ff:feb7:4438  16500           
+ 16501          PPR (IS-IS)  fe80::ac6a:8aff:fe14:4f36  16501           
+ 16502          PPR (IS-IS)  fe80::e877:a2ff:feb7:4438  16502           
+ 16503          PPR (IS-IS)  fe80::bc7e:bbff:fe7f:ecb0  16503           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 Codes: K - kernel route, C - connected, S - static, R - RIPng,
@@ -1602,8 +1605,8 @@ Codes: K - kernel route, C - connected, S - static, R - RIPng,
        f - OpenFabric,
        > - selected route, * - FIB route, q - queued route, r - rejected route
 
-I>* 6000:1::1/128 [115/50] via fe80::a840:3aff:fed6:22f3, eth-rt11, 00:00:26
-I>* 6000:2::1/128 [115/50] via fe80::406c:96ff:fe4d:33bb, eth-rt22, 00:00:26
+I>* 6000:1::1/128 [115/50] via fe80::e877:a2ff:feb7:4438, eth-rt11, 00:00:04
+I>* 6000:2::1/128 [115/50] via fe80::ac6a:8aff:fe14:4f36, eth-rt22, 00:00:04
 ```
 
 #### Router RT22
@@ -1612,41 +1615,41 @@ I>* 6000:2::1/128 [115/50] via fe80::406c:96ff:fe4d:33bb, eth-rt22, 00:00:26
 # show isis ppr
  Area  Level  ID                           Prefix        Metric  Position   Status  Uptime    
  ---------------------------------------------------------------------------------------------
- 1     L1     500 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:28  
- 1     L1     501 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:28  
+ 1     L1     500 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:50  
+ 1     L1     501 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:50  
  1     L1     502 (MPLS)                   5000::11/128  0       Off-Path   -       -         
  1     L1     503 (MPLS)                   5000::14/128  0       Off-Path   -       -         
- 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Mid-Point  Up      00:00:28  
- 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Mid-Point  Up      00:00:28  
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Mid-Point  Up      00:00:50  
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Mid-Point  Up      00:00:50  
 
 # show mpls table
  Inbound Label  Type         Nexthop                    Outbound Label  
  -----------------------------------------------------------------------
- 16             SR (IS-IS)   fe80::3c73:61ff:feaf:a892  implicit-null   
- 17             SR (IS-IS)   fe80::7825:cbff:fe43:ada4  implicit-null   
- 18             SR (IS-IS)   fe80::4aa:51ff:fecb:8490   implicit-null   
- 19             SR (IS-IS)   fe80::865:c2ff:fe87:fccc   implicit-null   
- 20             SR (IS-IS)   fe80::103e:2dff:feb8:2187  implicit-null   
- 21             SR (IS-IS)   fe80::24fd:2cff:feed:7565  implicit-null   
- 16011          SR (IS-IS)   fe80::7825:cbff:fe43:ada4  16011           
- 16011          SR (IS-IS)   fe80::3c73:61ff:feaf:a892  16011           
- 16012          SR (IS-IS)   fe80::3c73:61ff:feaf:a892  16012           
- 16013          SR (IS-IS)   fe80::865:c2ff:fe87:fccc   16013           
- 16014          SR (IS-IS)   fe80::103e:2dff:feb8:2187  16014           
- 16014          SR (IS-IS)   fe80::865:c2ff:fe87:fccc   16014           
- 16021          SR (IS-IS)   fe80::7825:cbff:fe43:ada4  16021           
+ 16             SR (IS-IS)   fe80::3432:84ff:fe9d:2e41  implicit-null   
+ 17             SR (IS-IS)   fe80::c436:63ff:feb3:4f5d  implicit-null   
+ 18             SR (IS-IS)   fe80::56:41ff:fe53:a6b2    implicit-null   
+ 19             SR (IS-IS)   fe80::b423:eaff:fea1:8247  implicit-null   
+ 20             SR (IS-IS)   fe80::9c2f:11ff:fe0a:ab34  implicit-null   
+ 21             SR (IS-IS)   fe80::7402:b8ff:fee9:682e  implicit-null   
+ 16011          SR (IS-IS)   fe80::b423:eaff:fea1:8247  16011           
+ 16011          SR (IS-IS)   fe80::3432:84ff:fe9d:2e41  16011           
+ 16012          SR (IS-IS)   fe80::3432:84ff:fe9d:2e41  16012           
+ 16013          SR (IS-IS)   fe80::c436:63ff:feb3:4f5d  16013           
+ 16014          SR (IS-IS)   fe80::56:41ff:fe53:a6b2    20014           
+ 16014          SR (IS-IS)   fe80::c436:63ff:feb3:4f5d  16014           
+ 16021          SR (IS-IS)   fe80::b423:eaff:fea1:8247  16021           
  16022          SR (IS-IS)   lo                         -               
- 16023          SR (IS-IS)   fe80::103e:2dff:feb8:2187  16023           
- 16031          SR (IS-IS)   fe80::4aa:51ff:fecb:8490   16031           
- 16031          SR (IS-IS)   fe80::7825:cbff:fe43:ada4  16031           
- 16032          SR (IS-IS)   fe80::4aa:51ff:fecb:8490   16032           
- 16033          SR (IS-IS)   fe80::24fd:2cff:feed:7565  16033           
- 16034          SR (IS-IS)   fe80::24fd:2cff:feed:7565  16034           
- 16034          SR (IS-IS)   fe80::103e:2dff:feb8:2187  16034           
- 16041          SR (IS-IS)   fe80::24fd:2cff:feed:7565  16041           
- 16041          SR (IS-IS)   fe80::4aa:51ff:fecb:8490   16041           
- 16500          PPR (IS-IS)  fe80::7825:cbff:fe43:ada4  16500           
- 16501          PPR (IS-IS)  fe80::103e:2dff:feb8:2187  16501           
+ 16023          SR (IS-IS)   fe80::56:41ff:fe53:a6b2    20023           
+ 16031          SR (IS-IS)   fe80::9c2f:11ff:fe0a:ab34  16031           
+ 16031          SR (IS-IS)   fe80::b423:eaff:fea1:8247  16031           
+ 16032          SR (IS-IS)   fe80::9c2f:11ff:fe0a:ab34  16032           
+ 16033          SR (IS-IS)   fe80::7402:b8ff:fee9:682e  16033           
+ 16034          SR (IS-IS)   fe80::7402:b8ff:fee9:682e  16034           
+ 16034          SR (IS-IS)   fe80::56:41ff:fe53:a6b2    20034           
+ 16041          SR (IS-IS)   fe80::7402:b8ff:fee9:682e  16041           
+ 16041          SR (IS-IS)   fe80::9c2f:11ff:fe0a:ab34  16041           
+ 16500          PPR (IS-IS)  fe80::b423:eaff:fea1:8247  16500           
+ 16501          PPR (IS-IS)  fe80::56:41ff:fe53:a6b2    20501           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 Codes: K - kernel route, C - connected, S - static, R - RIPng,
@@ -1655,8 +1658,8 @@ Codes: K - kernel route, C - connected, S - static, R - RIPng,
        f - OpenFabric,
        > - selected route, * - FIB route, q - queued route, r - rejected route
 
-I>* 6000:1::1/128 [115/50] via fe80::7825:cbff:fe43:ada4, eth-rt21, 00:00:28
-I>* 6000:2::1/128 [115/50] via fe80::103e:2dff:feb8:2187, eth-rt23, 00:00:28
+I>* 6000:1::1/128 [115/50] via fe80::b423:eaff:fea1:8247, eth-rt21, 00:00:06
+I>* 6000:2::1/128 [115/50] via fe80::56:41ff:fe53:a6b2, eth-rt23, 00:00:06
 ```
 
 #### Router RT23
@@ -1665,41 +1668,41 @@ I>* 6000:2::1/128 [115/50] via fe80::103e:2dff:feb8:2187, eth-rt23, 00:00:28
 # show isis ppr
  Area  Level  ID                           Prefix        Metric  Position   Status  Uptime    
  ---------------------------------------------------------------------------------------------
- 1     L1     500 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:29  
- 1     L1     501 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:29  
- 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:29  
- 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:29  
- 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Mid-Point  Up      00:00:29  
- 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Mid-Point  Up      00:00:29  
+ 1     L1     500 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:52  
+ 1     L1     501 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:52  
+ 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:52  
+ 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:52  
+ 1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Mid-Point  Up      00:00:52  
+ 1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Mid-Point  Up      00:00:52  
 
 # show mpls table
  Inbound Label  Type         Nexthop                    Outbound Label  
  -----------------------------------------------------------------------
- 16             SR (IS-IS)   fe80::dc27:a1ff:fe19:2238  implicit-null   
- 17             SR (IS-IS)   fe80::78b5:80ff:fefd:a4e1  implicit-null   
- 18             SR (IS-IS)   fe80::68b2:13ff:fe06:c4da  implicit-null   
- 19             SR (IS-IS)   fe80::40aa:d0ff:fe82:3ca6  implicit-null   
- 20             SR (IS-IS)   fe80::407f:11ff:fe56:94ee  implicit-null   
- 16011          SR (IS-IS)   fe80::407f:11ff:fe56:94ee  16011           
- 16011          SR (IS-IS)   fe80::dc27:a1ff:fe19:2238  16011           
- 16012          SR (IS-IS)   fe80::407f:11ff:fe56:94ee  16012           
- 16012          SR (IS-IS)   fe80::dc27:a1ff:fe19:2238  16012           
- 16013          SR (IS-IS)   fe80::dc27:a1ff:fe19:2238  16013           
- 16014          SR (IS-IS)   fe80::68b2:13ff:fe06:c4da  16014           
- 16021          SR (IS-IS)   fe80::407f:11ff:fe56:94ee  16021           
- 16022          SR (IS-IS)   fe80::407f:11ff:fe56:94ee  16022           
- 16023          SR (IS-IS)   lo                         -               
- 16031          SR (IS-IS)   fe80::78b5:80ff:fefd:a4e1  16031           
- 16031          SR (IS-IS)   fe80::407f:11ff:fe56:94ee  16031           
- 16032          SR (IS-IS)   fe80::78b5:80ff:fefd:a4e1  16032           
- 16032          SR (IS-IS)   fe80::407f:11ff:fe56:94ee  16032           
- 16033          SR (IS-IS)   fe80::78b5:80ff:fefd:a4e1  16033           
- 16034          SR (IS-IS)   fe80::40aa:d0ff:fe82:3ca6  16034           
- 16041          SR (IS-IS)   fe80::78b5:80ff:fefd:a4e1  16041           
- 16500          PPR (IS-IS)  fe80::407f:11ff:fe56:94ee  16500           
- 16501          PPR (IS-IS)  fe80::68b2:13ff:fe06:c4da  16501           
- 16502          PPR (IS-IS)  fe80::40aa:d0ff:fe82:3ca6  16502           
- 16503          PPR (IS-IS)  fe80::68b2:13ff:fe06:c4da  16503           
+ 16             SR (IS-IS)   fe80::c4ca:41ff:fe2d:de8c  implicit-null   
+ 17             SR (IS-IS)   fe80::a02b:1eff:fed6:97e4  implicit-null   
+ 18             SR (IS-IS)   fe80::5c15:8aff:feea:1d07  implicit-null   
+ 19             SR (IS-IS)   fe80::a42f:50ff:fe9c:af9f  implicit-null   
+ 20             SR (IS-IS)   fe80::d0dc:6eff:fe71:9f19  implicit-null   
+ 20011          SR (IS-IS)   fe80::5c15:8aff:feea:1d07  16011           
+ 20011          SR (IS-IS)   fe80::a02b:1eff:fed6:97e4  16011           
+ 20012          SR (IS-IS)   fe80::5c15:8aff:feea:1d07  16012           
+ 20012          SR (IS-IS)   fe80::a02b:1eff:fed6:97e4  16012           
+ 20013          SR (IS-IS)   fe80::a02b:1eff:fed6:97e4  16013           
+ 20014          SR (IS-IS)   fe80::c4ca:41ff:fe2d:de8c  16014           
+ 20021          SR (IS-IS)   fe80::5c15:8aff:feea:1d07  16021           
+ 20022          SR (IS-IS)   fe80::5c15:8aff:feea:1d07  16022           
+ 20023          SR (IS-IS)   lo                         -               
+ 20031          SR (IS-IS)   fe80::a42f:50ff:fe9c:af9f  16031           
+ 20031          SR (IS-IS)   fe80::5c15:8aff:feea:1d07  16031           
+ 20032          SR (IS-IS)   fe80::a42f:50ff:fe9c:af9f  16032           
+ 20032          SR (IS-IS)   fe80::5c15:8aff:feea:1d07  16032           
+ 20033          SR (IS-IS)   fe80::a42f:50ff:fe9c:af9f  16033           
+ 20034          SR (IS-IS)   fe80::d0dc:6eff:fe71:9f19  16034           
+ 20041          SR (IS-IS)   fe80::a42f:50ff:fe9c:af9f  16041           
+ 20500          PPR (IS-IS)  fe80::5c15:8aff:feea:1d07  16500           
+ 20501          PPR (IS-IS)  fe80::c4ca:41ff:fe2d:de8c  16501           
+ 20502          PPR (IS-IS)  fe80::d0dc:6eff:fe71:9f19  16502           
+ 20503          PPR (IS-IS)  fe80::c4ca:41ff:fe2d:de8c  16503           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 Codes: K - kernel route, C - connected, S - static, R - RIPng,
@@ -1708,8 +1711,8 @@ Codes: K - kernel route, C - connected, S - static, R - RIPng,
        f - OpenFabric,
        > - selected route, * - FIB route, q - queued route, r - rejected route
 
-I>* 6000:1::1/128 [115/50] via fe80::407f:11ff:fe56:94ee, eth-rt22, 00:00:30
-I>* 6000:2::1/128 [115/50] via fe80::68b2:13ff:fe06:c4da, eth-rt14, 00:00:30
+I>* 6000:1::1/128 [115/50] via fe80::5c15:8aff:feea:1d07, eth-rt22, 00:00:07
+I>* 6000:2::1/128 [115/50] via fe80::c4ca:41ff:fe2d:de8c, eth-rt14, 00:00:07
 ```
 
 #### Router RT31
@@ -1720,34 +1723,34 @@ I>* 6000:2::1/128 [115/50] via fe80::68b2:13ff:fe06:c4da, eth-rt14, 00:00:30
  ---------------------------------------------------------------------------------------------
  1     L1     500 (MPLS)                   5000::11/128  0       Off-Path   -       -         
  1     L1     501 (MPLS)                   5000::14/128  0       Off-Path   -       -         
- 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:31  
- 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:31  
+ 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:54  
+ 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:54  
  1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path   -       -         
  1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path   -       -         
 
 # show mpls table
  Inbound Label  Type         Nexthop                    Outbound Label  
  -----------------------------------------------------------------------
- 16             SR (IS-IS)   fe80::4c97:89ff:fe91:8da2  implicit-null   
- 17             SR (IS-IS)   fe80::186c:d8ff:fe35:7858  implicit-null   
- 16011          SR (IS-IS)   fe80::4c97:89ff:fe91:8da2  16011           
- 16012          SR (IS-IS)   fe80::4c97:89ff:fe91:8da2  16012           
- 16013          SR (IS-IS)   fe80::186c:d8ff:fe35:7858  16013           
- 16013          SR (IS-IS)   fe80::4c97:89ff:fe91:8da2  16013           
- 16014          SR (IS-IS)   fe80::186c:d8ff:fe35:7858  16014           
- 16014          SR (IS-IS)   fe80::4c97:89ff:fe91:8da2  16014           
- 16021          SR (IS-IS)   fe80::4c97:89ff:fe91:8da2  16021           
- 16022          SR (IS-IS)   fe80::186c:d8ff:fe35:7858  16022           
- 16022          SR (IS-IS)   fe80::4c97:89ff:fe91:8da2  16022           
- 16023          SR (IS-IS)   fe80::186c:d8ff:fe35:7858  16023           
- 16023          SR (IS-IS)   fe80::4c97:89ff:fe91:8da2  16023           
+ 16             SR (IS-IS)   fe80::a067:c6ff:fe2c:3385  implicit-null   
+ 17             SR (IS-IS)   fe80::f46d:c8ff:fe8a:a341  implicit-null   
+ 16011          SR (IS-IS)   fe80::a067:c6ff:fe2c:3385  16011           
+ 16012          SR (IS-IS)   fe80::a067:c6ff:fe2c:3385  16012           
+ 16013          SR (IS-IS)   fe80::f46d:c8ff:fe8a:a341  16013           
+ 16013          SR (IS-IS)   fe80::a067:c6ff:fe2c:3385  16013           
+ 16014          SR (IS-IS)   fe80::f46d:c8ff:fe8a:a341  16014           
+ 16014          SR (IS-IS)   fe80::a067:c6ff:fe2c:3385  16014           
+ 16021          SR (IS-IS)   fe80::a067:c6ff:fe2c:3385  16021           
+ 16022          SR (IS-IS)   fe80::f46d:c8ff:fe8a:a341  16022           
+ 16022          SR (IS-IS)   fe80::a067:c6ff:fe2c:3385  16022           
+ 16023          SR (IS-IS)   fe80::f46d:c8ff:fe8a:a341  16023           
+ 16023          SR (IS-IS)   fe80::a067:c6ff:fe2c:3385  16023           
  16031          SR (IS-IS)   lo                         -               
- 16032          SR (IS-IS)   fe80::186c:d8ff:fe35:7858  16032           
- 16033          SR (IS-IS)   fe80::186c:d8ff:fe35:7858  16033           
- 16034          SR (IS-IS)   fe80::186c:d8ff:fe35:7858  16034           
- 16041          SR (IS-IS)   fe80::186c:d8ff:fe35:7858  16041           
- 16502          PPR (IS-IS)  fe80::4c97:89ff:fe91:8da2  16502           
- 16503          PPR (IS-IS)  fe80::186c:d8ff:fe35:7858  16503           
+ 16032          SR (IS-IS)   fe80::f46d:c8ff:fe8a:a341  16032           
+ 16033          SR (IS-IS)   fe80::f46d:c8ff:fe8a:a341  16033           
+ 16034          SR (IS-IS)   fe80::f46d:c8ff:fe8a:a341  16034           
+ 16041          SR (IS-IS)   fe80::f46d:c8ff:fe8a:a341  16041           
+ 16502          PPR (IS-IS)  fe80::a067:c6ff:fe2c:3385  16502           
+ 16503          PPR (IS-IS)  fe80::f46d:c8ff:fe8a:a341  16503           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
@@ -1760,41 +1763,41 @@ I>* 6000:2::1/128 [115/50] via fe80::68b2:13ff:fe06:c4da, eth-rt14, 00:00:30
  ---------------------------------------------------------------------------------------------
  1     L1     500 (MPLS)                   5000::11/128  0       Off-Path   -       -         
  1     L1     501 (MPLS)                   5000::14/128  0       Off-Path   -       -         
- 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:33  
- 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:33  
+ 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:55  
+ 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:55  
  1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path   -       -         
  1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path   -       -         
 
 # show mpls table
  Inbound Label  Type         Nexthop                    Outbound Label  
  -----------------------------------------------------------------------
- 16             SR (IS-IS)   fe80::74cf:69ff:fee5:8ac   implicit-null   
- 17             SR (IS-IS)   fe80::80b2:f7ff:fe49:8915  implicit-null   
- 18             SR (IS-IS)   fe80::c37:4fff:fe79:81a8   implicit-null   
- 19             SR (IS-IS)   fe80::74d8:95ff:fe0f:ee20  implicit-null   
- 20             SR (IS-IS)   fe80::6cce:30ff:fe91:81ac  implicit-null   
- 21             SR (IS-IS)   fe80::fcbc:19ff:fed3:8827  implicit-null   
- 16011          SR (IS-IS)   fe80::74cf:69ff:fee5:8ac   16011           
- 16012          SR (IS-IS)   fe80::80b2:f7ff:fe49:8915  16012           
- 16012          SR (IS-IS)   fe80::74cf:69ff:fee5:8ac   16012           
- 16013          SR (IS-IS)   fe80::80b2:f7ff:fe49:8915  16013           
- 16014          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16014           
- 16014          SR (IS-IS)   fe80::fcbc:19ff:fed3:8827  16014           
- 16014          SR (IS-IS)   fe80::80b2:f7ff:fe49:8915  16014           
- 16021          SR (IS-IS)   fe80::74cf:69ff:fee5:8ac   16021           
- 16022          SR (IS-IS)   fe80::80b2:f7ff:fe49:8915  16022           
- 16023          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16023           
- 16023          SR (IS-IS)   fe80::fcbc:19ff:fed3:8827  16023           
- 16023          SR (IS-IS)   fe80::80b2:f7ff:fe49:8915  16023           
- 16031          SR (IS-IS)   fe80::74d8:95ff:fe0f:ee20  16031           
+ 16             SR (IS-IS)   fe80::881f:d3ff:febd:9e8c  implicit-null   
+ 17             SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  implicit-null   
+ 18             SR (IS-IS)   fe80::9863:abff:fed0:d7e   implicit-null   
+ 19             SR (IS-IS)   fe80::ec65:d1ff:fe32:b508  implicit-null   
+ 20             SR (IS-IS)   fe80::a4e9:77ff:feaa:f690  implicit-null   
+ 21             SR (IS-IS)   fe80::40c4:e6ff:fe26:767f  implicit-null   
+ 16011          SR (IS-IS)   fe80::881f:d3ff:febd:9e8c  16011           
+ 16012          SR (IS-IS)   fe80::40c4:e6ff:fe26:767f  16012           
+ 16012          SR (IS-IS)   fe80::881f:d3ff:febd:9e8c  16012           
+ 16013          SR (IS-IS)   fe80::40c4:e6ff:fe26:767f  16013           
+ 16014          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16014           
+ 16014          SR (IS-IS)   fe80::ec65:d1ff:fe32:b508  16014           
+ 16014          SR (IS-IS)   fe80::40c4:e6ff:fe26:767f  16014           
+ 16021          SR (IS-IS)   fe80::881f:d3ff:febd:9e8c  16021           
+ 16022          SR (IS-IS)   fe80::40c4:e6ff:fe26:767f  16022           
+ 16023          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16023           
+ 16023          SR (IS-IS)   fe80::ec65:d1ff:fe32:b508  16023           
+ 16023          SR (IS-IS)   fe80::40c4:e6ff:fe26:767f  16023           
+ 16031          SR (IS-IS)   fe80::9863:abff:fed0:d7e   16031           
  16032          SR (IS-IS)   lo                         -               
- 16033          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16033           
- 16033          SR (IS-IS)   fe80::fcbc:19ff:fed3:8827  16033           
- 16034          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16034           
- 16034          SR (IS-IS)   fe80::fcbc:19ff:fed3:8827  16034           
- 16041          SR (IS-IS)   fe80::6cce:30ff:fe91:81ac  16041           
- 16502          PPR (IS-IS)  fe80::74d8:95ff:fe0f:ee20  16502           
- 16503          PPR (IS-IS)  fe80::6cce:30ff:fe91:81ac  16503           
+ 16033          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16033           
+ 16033          SR (IS-IS)   fe80::ec65:d1ff:fe32:b508  16033           
+ 16034          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16034           
+ 16034          SR (IS-IS)   fe80::ec65:d1ff:fe32:b508  16034           
+ 16041          SR (IS-IS)   fe80::a4e9:77ff:feaa:f690  16041           
+ 16502          PPR (IS-IS)  fe80::9863:abff:fed0:d7e   16502           
+ 16503          PPR (IS-IS)  fe80::a4e9:77ff:feaa:f690  16503           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
@@ -1807,41 +1810,41 @@ I>* 6000:2::1/128 [115/50] via fe80::68b2:13ff:fe06:c4da, eth-rt14, 00:00:30
  ---------------------------------------------------------------------------------------------
  1     L1     500 (MPLS)                   5000::11/128  0       Off-Path   -       -         
  1     L1     501 (MPLS)                   5000::14/128  0       Off-Path   -       -         
- 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:35  
- 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:35  
+ 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:57  
+ 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:57  
  1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path   -       -         
  1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path   -       -         
 
 # show mpls table
  Inbound Label  Type         Nexthop                    Outbound Label  
  -----------------------------------------------------------------------
- 16             SR (IS-IS)   fe80::6c21:b1ff:feb6:7988  implicit-null   
- 17             SR (IS-IS)   fe80::6cce:30ff:fe91:81ac  implicit-null   
- 18             SR (IS-IS)   fe80::c69:d1ff:fe08:4bba   implicit-null   
- 19             SR (IS-IS)   fe80::2cf0:1bff:fef9:70f2  implicit-null   
- 20             SR (IS-IS)   fe80::ccde:bff:fee9:6d3a   implicit-null   
- 21             SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  implicit-null   
- 16011          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16011           
- 16011          SR (IS-IS)   fe80::2cf0:1bff:fef9:70f2  16011           
- 16011          SR (IS-IS)   fe80::ccde:bff:fee9:6d3a   16011           
- 16012          SR (IS-IS)   fe80::ccde:bff:fee9:6d3a   16012           
- 16013          SR (IS-IS)   fe80::6c21:b1ff:feb6:7988  16013           
- 16013          SR (IS-IS)   fe80::ccde:bff:fee9:6d3a   16013           
- 16014          SR (IS-IS)   fe80::6c21:b1ff:feb6:7988  16014           
- 16021          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16021           
- 16021          SR (IS-IS)   fe80::2cf0:1bff:fef9:70f2  16021           
- 16021          SR (IS-IS)   fe80::ccde:bff:fee9:6d3a   16021           
- 16022          SR (IS-IS)   fe80::ccde:bff:fee9:6d3a   16022           
- 16023          SR (IS-IS)   fe80::6c21:b1ff:feb6:7988  16023           
- 16031          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16031           
- 16031          SR (IS-IS)   fe80::2cf0:1bff:fef9:70f2  16031           
- 16032          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16032           
- 16032          SR (IS-IS)   fe80::2cf0:1bff:fef9:70f2  16032           
+ 16             SR (IS-IS)   fe80::2832:a9ff:fec3:7078  implicit-null   
+ 17             SR (IS-IS)   fe80::7806:e1ff:fe72:9b1f  implicit-null   
+ 18             SR (IS-IS)   fe80::5476:31ff:fe94:c39   implicit-null   
+ 19             SR (IS-IS)   fe80::a4e9:77ff:feaa:f690  implicit-null   
+ 20             SR (IS-IS)   fe80::68c9:2ff:fe04:5eba   implicit-null   
+ 21             SR (IS-IS)   fe80::d053:97ff:fee2:1711  implicit-null   
+ 16011          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16011           
+ 16011          SR (IS-IS)   fe80::5476:31ff:fe94:c39   16011           
+ 16011          SR (IS-IS)   fe80::d053:97ff:fee2:1711  16011           
+ 16012          SR (IS-IS)   fe80::d053:97ff:fee2:1711  16012           
+ 16013          SR (IS-IS)   fe80::68c9:2ff:fe04:5eba   20013           
+ 16013          SR (IS-IS)   fe80::d053:97ff:fee2:1711  16013           
+ 16014          SR (IS-IS)   fe80::68c9:2ff:fe04:5eba   20014           
+ 16021          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16021           
+ 16021          SR (IS-IS)   fe80::5476:31ff:fe94:c39   16021           
+ 16021          SR (IS-IS)   fe80::d053:97ff:fee2:1711  16021           
+ 16022          SR (IS-IS)   fe80::d053:97ff:fee2:1711  16022           
+ 16023          SR (IS-IS)   fe80::68c9:2ff:fe04:5eba   20023           
+ 16031          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16031           
+ 16031          SR (IS-IS)   fe80::5476:31ff:fe94:c39   16031           
+ 16032          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16032           
+ 16032          SR (IS-IS)   fe80::5476:31ff:fe94:c39   16032           
  16033          SR (IS-IS)   lo                         -               
- 16034          SR (IS-IS)   fe80::c69:d1ff:fe08:4bba   16034           
- 16041          SR (IS-IS)   fe80::6cce:30ff:fe91:81ac  16041           
- 16502          PPR (IS-IS)  fe80::6cce:30ff:fe91:81ac  16502           
- 16503          PPR (IS-IS)  fe80::c69:d1ff:fe08:4bba   16503           
+ 16034          SR (IS-IS)   fe80::7806:e1ff:fe72:9b1f  16034           
+ 16041          SR (IS-IS)   fe80::a4e9:77ff:feaa:f690  16041           
+ 16502          PPR (IS-IS)  fe80::a4e9:77ff:feaa:f690  16502           
+ 16503          PPR (IS-IS)  fe80::7806:e1ff:fe72:9b1f  16503           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
@@ -1854,34 +1857,34 @@ I>* 6000:2::1/128 [115/50] via fe80::68b2:13ff:fe06:c4da, eth-rt14, 00:00:30
  ---------------------------------------------------------------------------------------------
  1     L1     500 (MPLS)                   5000::11/128  0       Off-Path   -       -         
  1     L1     501 (MPLS)                   5000::14/128  0       Off-Path   -       -         
- 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:37  
- 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:37  
+ 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:59  
+ 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:59  
  1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path   -       -         
  1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path   -       -         
 
 # show mpls table
  Inbound Label  Type         Nexthop                    Outbound Label  
  -----------------------------------------------------------------------
- 16             SR (IS-IS)   fe80::acdf:89ff:fea3:c770  implicit-null   
- 17             SR (IS-IS)   fe80::d0ec:41ff:fe9f:9f25  implicit-null   
- 16011          SR (IS-IS)   fe80::d0ec:41ff:fe9f:9f25  16011           
- 16011          SR (IS-IS)   fe80::acdf:89ff:fea3:c770  16011           
- 16012          SR (IS-IS)   fe80::d0ec:41ff:fe9f:9f25  16012           
- 16012          SR (IS-IS)   fe80::acdf:89ff:fea3:c770  16012           
- 16013          SR (IS-IS)   fe80::acdf:89ff:fea3:c770  16013           
- 16014          SR (IS-IS)   fe80::acdf:89ff:fea3:c770  16014           
- 16021          SR (IS-IS)   fe80::d0ec:41ff:fe9f:9f25  16021           
- 16021          SR (IS-IS)   fe80::acdf:89ff:fea3:c770  16021           
- 16022          SR (IS-IS)   fe80::d0ec:41ff:fe9f:9f25  16022           
- 16022          SR (IS-IS)   fe80::acdf:89ff:fea3:c770  16022           
- 16023          SR (IS-IS)   fe80::acdf:89ff:fea3:c770  16023           
- 16031          SR (IS-IS)   fe80::d0ec:41ff:fe9f:9f25  16031           
- 16032          SR (IS-IS)   fe80::d0ec:41ff:fe9f:9f25  16032           
- 16033          SR (IS-IS)   fe80::d0ec:41ff:fe9f:9f25  16033           
+ 16             SR (IS-IS)   fe80::ac33:5dff:fe99:81ec  implicit-null   
+ 17             SR (IS-IS)   fe80::f009:b9ff:fe05:e540  implicit-null   
+ 16011          SR (IS-IS)   fe80::ac33:5dff:fe99:81ec  16011           
+ 16011          SR (IS-IS)   fe80::f009:b9ff:fe05:e540  20011           
+ 16012          SR (IS-IS)   fe80::ac33:5dff:fe99:81ec  16012           
+ 16012          SR (IS-IS)   fe80::f009:b9ff:fe05:e540  20012           
+ 16013          SR (IS-IS)   fe80::f009:b9ff:fe05:e540  20013           
+ 16014          SR (IS-IS)   fe80::f009:b9ff:fe05:e540  20014           
+ 16021          SR (IS-IS)   fe80::ac33:5dff:fe99:81ec  16021           
+ 16021          SR (IS-IS)   fe80::f009:b9ff:fe05:e540  20021           
+ 16022          SR (IS-IS)   fe80::ac33:5dff:fe99:81ec  16022           
+ 16022          SR (IS-IS)   fe80::f009:b9ff:fe05:e540  20022           
+ 16023          SR (IS-IS)   fe80::f009:b9ff:fe05:e540  20023           
+ 16031          SR (IS-IS)   fe80::ac33:5dff:fe99:81ec  16031           
+ 16032          SR (IS-IS)   fe80::ac33:5dff:fe99:81ec  16032           
+ 16033          SR (IS-IS)   fe80::ac33:5dff:fe99:81ec  16033           
  16034          SR (IS-IS)   lo                         -               
- 16041          SR (IS-IS)   fe80::d0ec:41ff:fe9f:9f25  16041           
- 16502          PPR (IS-IS)  fe80::d0ec:41ff:fe9f:9f25  16502           
- 16503          PPR (IS-IS)  fe80::acdf:89ff:fea3:c770  16503           
+ 16041          SR (IS-IS)   fe80::ac33:5dff:fe99:81ec  16041           
+ 16502          PPR (IS-IS)  fe80::ac33:5dff:fe99:81ec  16502           
+ 16503          PPR (IS-IS)  fe80::f009:b9ff:fe05:e540  20503           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
@@ -1894,37 +1897,38 @@ I>* 6000:2::1/128 [115/50] via fe80::68b2:13ff:fe06:c4da, eth-rt14, 00:00:30
  ---------------------------------------------------------------------------------------------
  1     L1     500 (MPLS)                   5000::11/128  0       Off-Path   -       -         
  1     L1     501 (MPLS)                   5000::14/128  0       Off-Path   -       -         
- 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:00:39  
- 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:00:39  
+ 1     L1     502 (MPLS)                   5000::11/128  0       Mid-Point  Up      00:01:01  
+ 1     L1     503 (MPLS)                   5000::14/128  0       Mid-Point  Up      00:01:01  
  1     L1     6000:1::1/128 (Native IPv6)  5000::11/128  50      Off-Path   -       -         
  1     L1     6000:2::1/128 (Native IPv6)  5000::14/128  50      Off-Path   -       -         
 
 # show mpls table
  Inbound Label  Type         Nexthop                    Outbound Label  
  -----------------------------------------------------------------------
- 16             SR (IS-IS)   fe80::c37:4fff:fe79:81a8   implicit-null   
- 17             SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  implicit-null   
- 16011          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16011           
- 16012          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16012           
- 16012          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16012           
- 16013          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16013           
- 16013          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16013           
- 16014          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16014           
- 16021          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16021           
- 16022          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16022           
- 16022          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16022           
- 16023          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16023           
- 16031          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16031           
- 16032          SR (IS-IS)   fe80::683d:91ff:fe9f:7e69  16032           
- 16033          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16033           
- 16034          SR (IS-IS)   fe80::c37:4fff:fe79:81a8   16034           
+ 16             SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  implicit-null   
+ 17             SR (IS-IS)   fe80::2832:a9ff:fec3:7078  implicit-null   
+ 16011          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16011           
+ 16012          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16012           
+ 16012          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16012           
+ 16013          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16013           
+ 16013          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16013           
+ 16014          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16014           
+ 16021          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16021           
+ 16022          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16022           
+ 16022          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16022           
+ 16023          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16023           
+ 16031          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16031           
+ 16032          SR (IS-IS)   fe80::2832:a9ff:fec3:7078  16032           
+ 16033          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16033           
+ 16034          SR (IS-IS)   fe80::1c7e:c3ff:fe5e:7a54  16034           
  16041          SR (IS-IS)   lo                         -               
- 16502          PPR (IS-IS)  fe80::683d:91ff:fe9f:7e69  16502           
- 16503          PPR (IS-IS)  fe80::c37:4fff:fe79:81a8   16503           
+ 16502          PPR (IS-IS)  fe80::2832:a9ff:fec3:7078  16502           
+ 16503          PPR (IS-IS)  fe80::1c7e:c3ff:fe5e:7a54  16503           
 
 # show ipv6 route 6000::/16 longer-prefixes isis
 ```
 
+Notice how R23 uses a different SRGB compared to the other routers in the network. As such, this router install different labels for PPR-IDs 500 and 501 (e.g. 20500 instead of 16500 using the default SRGB).
 
 <a name="verification-fplane"/>
 
