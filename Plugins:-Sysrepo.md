@@ -54,13 +54,27 @@ Build and install FRR using the `--enable-sysrepo` configure-time option.
 
 Install the FRR YANG modules in the Sysrepo datastore:
 ```
-# sysrepoctl --install --yang=/usr/local/share/yang/frr-interface.yang
-# sysrepoctl --install --yang=/usr/local/share/yang/frr-isisd.yang
+# sysrepoctl --install /usr/local/share/yang/ietf-interfaces@2018-01-09.yang 
+# sysrepoctl --install /usr/local/share/yang/frr-vrf.yang 
+# sysrepoctl --install /usr/local/share/yang/frr-interface.yang 
+# sysrepoctl --install /usr/local/share/yang/frr-route-types.yang 
+# sysrepoctl --install /usr/local/share/yang/frr-filter.yang 
+# sysrepoctl --install /usr/local/share/yang/frr-route-map.yang 
+# sysrepoctl --install /usr/local/share/yang/frr-isisd.yang 
+# sysrepoctl --install /usr/local/share/yang/frr-ripd.yang
+# sysrepoctl --install /usr/local/share/yang/frr-ripngd.yang
+# sysrepoctl -c frr-vrf --owner frr --group frr
+# sysrepoctl -c frr-interface --owner frr --group frr
+# sysrepoctl -c frr-route-types --owner frr --group frr
+# sysrepoctl -c frr-filter --owner frr --group frr
+# sysrepoctl -c frr-route-map --owner frr --group frr
+# sysrepoctl -c frr-isisd --owner frr --group frr
+# sysrepoctl -c frr-ripd --owner frr --group frr
+# sysrepoctl -c frr-ripngd --owner frr --group frr
 ```
 
-Start sysrepod and netopeer2-server
+Start netopeer2-server:
 ```
-# sysrepod -l 1 -d &
 # netopeer2-server -d &
 ```
 
